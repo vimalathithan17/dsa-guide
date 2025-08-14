@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Complete Interactive DSA Guide</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts for typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Prism.js for syntax highlighting -->
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css"
+      rel="stylesheet"
+    />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+    <!-- Font Awesome for icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="script.js"></script>
+  </head>
+  <body class="text-slate-800">
+    <div class="flex h-screen">
+      <!-- Desktop Sidebar -->
+      <aside
+        id="sidebar-desktop"
+        class="w-72 bg-white border-r border-slate-200 flex-shrink-0 h-full overflow-y-auto sidebar-desktop p-4 hidden md:flex md:flex-col"
+      >
+        <h1
+          id="home-btn"
+          class="text-xl font-bold text-slate-700 mb-4 cursor-pointer"
+        >
+          DSA Guide
+        </h1>
+
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-sm font-semibold text-slate-600"
+            >Show Completed</span
+          >
+          <div
+            class="relative inline-block w-10 mr-2 align-middle select-none transition duration-200 ease-in"
+          >
+            <input
+              type="checkbox"
+              name="toggle"
+              id="show-completed-toggle"
+              class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer"
+              checked
+            />
+            <label
+              for="show-completed-toggle"
+              class="toggle-label block overflow-hidden h-6 rounded-full bg-gray-300 cursor-pointer"
+            ></label>
+          </div>
+        </div>
+        <div class="flex items-center justify-between mb-6">
+          <span class="text-sm font-semibold text-slate-600">Dark Mode</span>
+          <div
+            class="relative inline-block w-10 mr-2 align-middle select-none transition duration-200 ease-in"
+          >
+            <input
+              type="checkbox"
+              name="toggle"
+              id="dark-mode-toggle"
+              class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer"
+            />
+            <label
+              for="dark-mode-toggle"
+              class="toggle-label block overflow-hidden h-6 rounded-full bg-gray-300 cursor-pointer"
+            ></label>
+          </div>
+        </div>
+
+        <nav id="navigation" class="space-y-1 flex-grow">
+          <!-- Navigation links will be injected here -->
+        </nav>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="flex-1 p-4 md:p-8 overflow-y-auto">
+        <div class="max-w-7xl mx-auto">
+          <header class="mb-8 flex justify-between items-center">
+            <div class="flex items-center gap-4">
+              <!-- Mobile menu button -->
+              <button
+                id="menu-btn"
+                class="p-2 md:hidden text-slate-500 hover:text-slate-700 transition"
+              >
+                <i class="fas fa-bars text-xl"></i>
+              </button>
+              <div>
+                <h2
+                  id="main-header-title"
+                  class="text-3xl font-bold text-slate-800"
+                >
+                  Dashboard
+                </h2>
+                <p id="main-header-subtitle" class="text-slate-600 mt-2">
+                  Welcome back! Here's your progress at a glance.
+                </p>
+              </div>
+            </div>
+            <div id="header-actions" class="flex items-center gap-4">
+              <button
+                id="random-problem-btn"
+                class="p-3 bg-white text-slate-600 rounded-full shadow-lg hover:bg-slate-100 transition focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-opacity-50"
+                title="Pick a Random Problem"
+              >
+                <i class="fas fa-random"></i>
+              </button>
+              <button
+                id="filter-btn"
+                class="p-3 bg-teal-500 text-white rounded-full shadow-lg hover:bg-teal-600 transition focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-opacity-50"
+              >
+                <i class="fas fa-filter"></i>
+              </button>
+            </div>
+          </header>
+
+          <!-- View Container -->
+          <div id="view-container">
+            <!-- Dashboard View -->
+            <div id="dashboard-view">
+              <!-- Stats Cards -->
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div
+                  class="bg-white p-6 rounded-lg shadow-sm border border-slate-200"
+                >
+                  <h4 class="text-sm font-semibold text-slate-700 mb-2">
+                    Overall Progress
+                  </h4>
+                  <div class="flex justify-between items-center mb-2">
+                    <span
+                      id="overall-progress-text"
+                      class="text-2xl font-bold text-teal-600"
+                      >0 / 0</span
+                    >
+                  </div>
+                  <div
+                    id="overall-progress-bar-container"
+                    class="w-full bg-slate-200 rounded-full h-2.5"
+                  >
+                    <div
+                      id="overall-progress-bar"
+                      class="bg-teal-500 h-2.5 rounded-full transition-all duration-500 ease-out"
+                      style="width: 0%"
+                    ></div>
+                  </div>
+                </div>
+                <div
+                  class="bg-white p-6 rounded-lg shadow-sm border border-slate-200"
+                >
+                  <h4 class="text-sm font-semibold text-slate-700 mb-2">
+                    Problems to Review
+                  </h4>
+                  <p
+                    class="text-3xl font-bold text-slate-800"
+                    id="review-later-count"
+                  >
+                    0
+                  </p>
+                  <button
+                    id="view-review-list-btn"
+                    class="text-sm font-medium text-teal-600 hover:underline mt-2"
+                  >
+                    View List &rarr;
+                  </button>
+                </div>
+                <div
+                  class="bg-white p-6 rounded-lg shadow-sm border border-slate-200"
+                >
+                  <h4 class="text-sm font-semibold text-slate-700 mb-2">
+                    Continue Practice
+                  </h4>
+                  <button
+                    id="all-problems-btn"
+                    class="w-full bg-teal-500 text-white font-semibold py-3 px-4 rounded-md hover:bg-teal-600 transition"
+                  >
+                    View All Problems
+                  </button>
+                </div>
+              </div>
+              <!-- Categories Grid -->
+              <div
+                id="dashboard-categories"
+                class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+              >
+                <!-- Category cards will be injected here -->
+              </div>
+            </div>
+
+            <!-- Problems View -->
+            <div id="problems-view" class="hidden">
+              <div
+                id="category-info-header"
+                class="bg-white p-6 rounded-lg shadow-sm border border-slate-200 mb-8 hidden"
+              >
+                <h3
+                  id="category-info-title"
+                  class="text-xl font-bold text-slate-800 mb-2"
+                ></h3>
+                <p id="category-info-desc" class="text-slate-600"></p>
+                <div class="mt-4">
+                  <h4 class="font-semibold text-slate-700 mb-2">
+                    Tips & Tricks:
+                  </h4>
+                  <ul
+                    id="category-info-tips"
+                    class="list-disc list-inside text-slate-600 space-y-1"
+                  ></ul>
+                </div>
+              </div>
+              <div
+                class="bg-white p-4 rounded-lg shadow-sm mb-8 sticky top-0 z-10 border border-slate-200 flex flex-wrap items-center gap-4"
+              >
+                <input
+                  type="text"
+                  id="search-input"
+                  placeholder="Search for a problem..."
+                  class="flex-grow p-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none search-input"
+                />
+                <div
+                  id="active-filters-display"
+                  class="flex items-center gap-2 flex-wrap"
+                ></div>
+                <div class="ml-auto">
+                  <select
+                    id="sort-select"
+                    class="p-2 border border-slate-300 rounded-md text-sm focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none sort-select"
+                  >
+                    <option value="default">Default Order</option>
+                    <option value="difficulty-asc">
+                      Difficulty (Easy to Hard)
+                    </option>
+                    <option value="difficulty-desc">
+                      Difficulty (Hard to Easy)
+                    </option>
+                    <option value="priority-asc">Priority (Low to High)</option>
+                    <option value="priority-desc">
+                      Priority (High to Low)
+                    </option>
+                  </select>
+                </div>
+              </div>
+              <div id="problem-sections" class="space-y-16"></div>
+              <div id="empty-state" class="hidden text-center py-16">
+                <i class="fas fa-search text-5xl text-slate-300 mb-4"></i>
+                <h3 class="text-xl font-semibold text-slate-700">
+                  No Problems Found
+                </h3>
+                <p class="text-slate-500 mt-2">
+                  Try adjusting your search or filter criteria.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Mobile Menu Panel -->
+    <div id="mobile-menu-panel" class="mobile-menu-panel p-4 flex flex-col">
+      <div
+        class="flex justify-between items-center mb-4 pb-4 border-b border-slate-200"
+      >
+        <h2 class="text-xl font-bold text-slate-700">Menu</h2>
+        <button
+          id="close-menu-panel"
+          class="text-slate-500 hover:text-slate-700"
+        >
+          <i class="fas fa-times text-xl"></i>
+        </button>
+      </div>
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-sm font-medium text-gray-700">Show Completed</span>
+        <div
+          class="relative inline-block w-10 mr-2 align-middle select-none transition duration-200 ease-in"
+        >
+          <input
+            type="checkbox"
+            name="toggle"
+            id="show-completed-toggle-mobile"
+            class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer"
+            checked
+          />
+          <label
+            for="show-completed-toggle-mobile"
+            class="toggle-label block overflow-hidden h-6 rounded-full bg-gray-300 cursor-pointer"
+          ></label>
+        </div>
+      </div>
+      <div class="flex items-center justify-between mb-6">
+        <span class="text-sm font-medium text-gray-700">Dark Mode</span>
+        <div
+          class="relative inline-block w-10 mr-2 align-middle select-none transition duration-200 ease-in"
+        >
+          <input
+            type="checkbox"
+            name="toggle"
+            id="dark-mode-toggle-mobile"
+            class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer"
+          />
+          <label
+            for="dark-mode-toggle-mobile"
+            class="toggle-label block overflow-hidden h-6 rounded-full bg-gray-300 cursor-pointer"
+          ></label>
+        </div>
+      </div>
+      <nav
+        id="mobile-navigation"
+        class="space-y-2 flex-grow overflow-y-auto"
+      ></nav>
+    </div>
+
+    <!-- Filter Panel -->
+    <div id="filter-panel" class="filter-panel flex flex-col">
+      <div
+        class="p-4 border-b border-slate-200 flex justify-between items-center"
+      >
+        <h3 class="text-xl font-bold text-slate-700">Filters</h3>
+        <button
+          id="clear-filters-btn"
+          class="text-sm font-medium text-teal-600 hover:underline"
+        >
+          Clear All
+        </button>
+      </div>
+      <div class="p-4 flex-grow overflow-y-auto space-y-6">
+        <div id="supercategory-filters-container">
+          <p class="font-semibold text-slate-600 mb-2">Super-Categories</p>
+          <div id="supercategory-filters" class="flex flex-wrap gap-2"></div>
+        </div>
+        <div id="category-filters-container">
+          <p class="font-semibold text-slate-600 mb-2">Categories</p>
+          <div id="category-filters" class="flex flex-wrap gap-2"></div>
+        </div>
+        <div id="subcategory-filters-container" class="hidden">
+          <p class="font-semibold text-slate-600 mb-2">Subcategories</p>
+          <div id="subcategory-filters" class="flex flex-wrap gap-2"></div>
+        </div>
+        <div id="difficulty-filters">
+          <p class="font-semibold text-slate-600 mb-2">Difficulty</p>
+          <div class="flex flex-wrap gap-2"></div>
+        </div>
+        <div id="priority-filters">
+          <p class="font-semibold text-slate-600 mb-2">Priority</p>
+          <div class="flex flex-wrap gap-2"></div>
+        </div>
+        <div id="tags-filters">
+          <p class="font-semibold text-slate-600 mb-2">Tags</p>
+          <div class="flex flex-wrap gap-2"></div>
+        </div>
+        <div id="topic-hint-filters">
+          <p class="font-semibold text-slate-600 mb-2">Topic Hints</p>
+          <select
+            id="topic-hint-filter"
+            class="w-full p-2 border border-slate-300 rounded-md text-sm focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none"
+          ></select>
+        </div>
+      </div>
+    </div>
+    <div id="overlay" class="overlay"></div>
+    <div id="toast"></div>
+  </body>
+</html>
