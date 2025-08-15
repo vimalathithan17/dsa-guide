@@ -245,6 +245,8 @@ body.dark #sort-select {
   background-position: right 0.5rem center;
   background-size: 1.25em;
   padding-right: 2.5rem; /* Make space for the icon */
+  min-width: 220px; /* increased width for better readability */
+  max-width: 100%; /* remain responsive on small screens */
 }
 body.dark .search-input::placeholder {
   color: #64748b;
@@ -376,4 +378,55 @@ body.dark textarea {
 body.dark #toast {
   background-color: #e2e8f0;
   color: #1e293b;
+}
+
+/* Toggle switch — make native input invisible and use label::after as the knob */
+.toggle-label {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+.toggle-label::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 4px;
+  transform: translateY(-50%);
+  width: 1rem; /* 16px to match input size */
+  height: 1rem;
+  background: #ffffff;
+  border-radius: 9999px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+  transition: left 0.18s ease, background-color 0.18s ease, transform 0.18s ease;
+  z-index: 1;
+}
+
+/* Hide native checkbox but keep it accessible/clickable */
+.toggle-checkbox {
+  position: absolute;
+  inset: 0; /* fill the label area so clicks toggle properly */
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 2;
+}
+
+/* Move knob to the right when checked */
+.toggle-checkbox:checked + .toggle-label::after {
+  left: calc(100% - 1rem - 4px);
+}
+
+/* Subtle focus ring */
+.toggle-checkbox:focus + .toggle-label::after {
+  box-shadow: 0 0 0 4px rgba(20, 184, 166, 0.12);
+}
+
+/* Dark mode variant for the knob (ensure visibility) */
+body.dark .toggle-label::after {
+  background: #ffffff;
 }

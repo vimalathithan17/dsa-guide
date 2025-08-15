@@ -29,7 +29,7 @@ export const digitData = {
             output:
               "A pair or tuple (6, 3), where 6 is the sum of even digits (2+4) and 3 is the count of odd digits (1, 3, 5).",
           },
-          followUps: [
+          followUp: [
             "How would you modify the function to also handle negative numbers (e.g., by processing the absolute value)?",
             "What if the input number could be extremely large, exceeding standard integer types? How would you handle it?",
           ],
@@ -71,7 +71,7 @@ export const digitData = {
             input: "n = 4578",
             output: "2",
           },
-          followUps: [
+          followUp: [
             "Can you solve this by converting the number to a string and iterating through it? What are the pros and cons of that approach?",
             "How would the logic change if the positions were 0-indexed instead of 1-indexed?",
           ],
@@ -111,7 +111,7 @@ export const digitData = {
             input: "n = 476",
             output: "17",
           },
-          followUps: [
+          followUp: [
             "Can you write this function recursively? What is the base case?",
             "How would you find the sum of the squares of the digits instead of just the sum?",
           ],
@@ -154,7 +154,7 @@ export const digitData = {
             input: "x = 123",
             output: "321",
           },
-          followUps: [
+          followUp: [
             "Instead of returning 0 on overflow, what if you had to clamp the result to the nearest 32-bit integer limit?",
             "Could this problem be solved using recursion? What would be the base case and recursive step?",
           ],
@@ -193,7 +193,7 @@ export const digitData = {
             input: "x = 121",
             output: "true",
           },
-          followUps: [
+          followUp: [
             "Can you optimize your solution by only reversing half of the number?",
             "What are the edge cases you need to consider for this problem (e.g., negative numbers, numbers ending in 0)?",
           ],
@@ -236,7 +236,7 @@ export const digitData = {
             input: "n = 19",
             output: "true",
           },
-          followUps: [
+          followUp: [
             "Can you solve this problem using O(1) extra space?",
             "What is the single, known cycle that all non-happy numbers eventually fall into?",
           ],
@@ -275,7 +275,7 @@ export const digitData = {
             input: "num = 38",
             output: "2",
           },
-          followUps: [
+          followUp: [
             "Can you find the digital root in O(1) time without any loops or recursion?",
             "Why does the modulo 9 trick work? Can you explain the mathematical reasoning behind it?",
           ],
@@ -317,7 +317,7 @@ export const digitData = {
             input: "n = 34, b = 6",
             output: "9",
           },
-          followUps: [
+          followUp: [
             "How would you handle bases greater than 10, where digits might be represented by letters?",
             "Is it always possible to recover the original number just from the sum of its digits and the base? Why or why not?",
           ],

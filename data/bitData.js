@@ -25,7 +25,7 @@ export const bitData = {
             "What happens when you perform a bitwise AND (`&`) between `n` and `n-1` if `n` is a power of two?",
             "Remember to handle the edge case where `n` is 0 or negative.",
           ],
-          followUps: [
+          followUp: [
             "How would your solution handle the edge case of n = 0? Why does the n & (n - 1) trick work?",
             "Could you solve this using only mathematical operations like logarithms?",
           ],
@@ -62,7 +62,7 @@ export const bitData = {
             "A more efficient approach, known as Brian Kernighan's algorithm, can remove the rightmost set bit in each step.",
             "The operation `n & (n - 1)` clears the least significant '1' bit. Count how many times you can do this until `n` becomes 0.",
           ],
-          followUps: [
+          followUp: [
             "Can you devise a solution that runs in time proportional to the number of set bits, rather than the total number of bits?",
             "How would you optimize this if the function were called many times? (Hint: Precomputation/caching).",
           ],
@@ -99,7 +99,7 @@ export const bitData = {
             "To check the k-th bit, you can create a mask by left-shifting 1 by `k` positions (`1 << k`).",
             "After creating the mask, perform a bitwise AND (`&`) with the original number. If the result is non-zero, the bit was set.",
           ],
-          followUps: [
+          followUp: [
             "Now, write functions to set, clear, and toggle the k-th bit of `n`.",
             "How would you find the position of the rightmost set bit (least significant bit)?",
           ],
@@ -127,7 +127,7 @@ export const bitData = {
             "This implies that `(a ^ b) ^ b` results back in `a`.",
             "Apply a sequence of three XOR operations to swap the values without needing a temporary variable.",
           ],
-          followUps: [
+          followUp: [
             "Why might this XOR swap be inadvisable in some modern programming contexts, especially regarding code clarity and potential compiler optimizations?",
             "Can you achieve the same swap using only arithmetic operators (addition/subtraction)?",
           ],
@@ -155,7 +155,7 @@ export const bitData = {
             "Get the last bit of the input number using `n & 1`.",
             "Add this bit to your result using bitwise OR (`|`) and then right-shift the input number to process the next bit.",
           ],
-          followUps: [
+          followUp: [
             "If this function were to be called many times with different inputs, how could you optimize its performance? (Hint: consider caching).",
             "How would you reverse the bits of a 64-bit integer?",
           ],
@@ -189,7 +189,7 @@ export const bitData = {
             "The carry bit can be calculated using AND and then a left shift (`(a & b) << 1`).",
             "Combine these two results. You may need to repeat the process in a loop or with recursion until the carry becomes zero.",
           ],
-          followUps: [
+          followUp: [
             "Explain how your bitwise solution correctly handles negative numbers, considering the two's complement representation.",
             "Can you implement subtraction using a similar bitwise approach?",
           ],
@@ -222,7 +222,7 @@ export const bitData = {
             "The bitwise XOR operator (`^`) gives a 1 only at positions where the bits are different.",
             "Therefore, the problem is equivalent to finding the number of set bits (Hamming Weight) in the result of `x ^ y`.",
           ],
-          followUps: [
+          followUp: [
             "What is the relationship between the Hamming distance of `x` and `y`, and the Hamming weight of `x XOR y`?",
             "Given an array of numbers, how would you calculate the *total* Hamming distance between all pairs of numbers efficiently?",
           ],
@@ -265,7 +265,7 @@ export const bitData = {
             "A number XORed with 0 results in the number itself (`a ^ 0 = a`).",
             "What will be the final result if you XOR all the numbers in the array together?",
           ],
-          followUps: [
+          followUp: [
             "What if every element appears three times except for one? How would you adapt your approach?",
             "What if there were *two* elements that appear once and all others appear twice?",
           ],
@@ -303,7 +303,7 @@ export const bitData = {
             "A Trie (Prefix Tree) is an excellent data structure for this. Insert the binary representations of all numbers into the Trie.",
             "For each number, traverse the Trie to find a counterpart that maximizes the XOR value at each bit position, starting from the MSB.",
           ],
-          followUps: [
+          followUp: [
             "The naive O(n²) solution is straightforward. How can you solve this in O(n) time?",
             "Can you solve this without using a Trie, perhaps by building the answer bit by bit and using a Set?",
           ],
@@ -336,7 +336,7 @@ export const bitData = {
             "A bit manipulation approach is also possible using the XOR property.",
             "XOR all the indices from 0 to `n` together. Then, XOR that result with all the numbers in the input array. The final result is the missing number.",
           ],
-          followUps: [
+          followUp: [
             "There are two common O(n) time and O(1) space solutions (one using math, one using bits). Explain both approaches.",
             "What if the array contained duplicates and two numbers were missing from the range `[0, n]`?",
           ],
@@ -370,7 +370,7 @@ export const bitData = {
             "For each bit position, sum up the bits of all the numbers in the array.",
             "The sum of bits for a position where the unique number has a '0' will be a multiple of 3. If it has a '1', the sum will be `3k + 1`. Use the modulo operator (`% 3`) to find the bit of the result.",
           ],
-          followUps: [
+          followUp: [
             "Can you generalize your solution to find the single element when all other elements appear `k` times?",
             "Can you solve this using bitwise operators in O(1) space without relying on counting bits per position (e.g., using state machine logic)?",
           ],
@@ -408,7 +408,7 @@ export const bitData = {
             "A simple way to get such a bit is to isolate the rightmost set bit using the expression `x & -x`.",
             "Use this bit as a mask to partition the original array into two groups. One group will have the bit set, the other won't. `a` will be in one group and `b` in the other. Now solve for a single unique number in each group.",
           ],
-          followUps: [
+          followUp: [
             "Explain the logic behind using the rightmost set bit (`x & -x`) to partition the numbers into two groups.",
             "Could you find the two unique numbers without using the rightmost set bit trick, perhaps by using a different partitioning bit?",
           ],
@@ -450,7 +450,7 @@ export const bitData = {
             "You can iterate through numbers from `0` to `2^n - 1`.",
             "Each number in this range can be seen as a bitmask. If the j-th bit of the number is 1, include the j-th element of the input set in the current subset.",
           ],
-          followUps: [
+          followUp: [
             "How would you modify your bitmasking solution to handle a set that contains duplicate elements?",
             "Compare the bitmasking approach to a recursive/backtracking solution. What are the pros and cons of each?",
           ],
@@ -488,7 +488,7 @@ export const bitData = {
             "The formula is `i ^ (i >> 1)`.",
             "Generate numbers from `0` to `2^n - 1` and apply this formula to each to get the sequence.",
           ],
-          followUps: [
+          followUp: [
             "Can you generate the i-th Gray code directly without generating the entire sequence, using the formula `i XOR (i >> 1)`?",
             "Can you write a function to convert a Gray code back to its binary integer representation?",
           ],
@@ -522,7 +522,7 @@ export const bitData = {
             "The `mask` is an integer. If the i-th bit is set, it means `nums[i]` has been used.",
             "In your recursive step, iterate through all numbers. If the corresponding bit in the mask is not set, add the number, update the mask, and recurse. Remember to backtrack.",
           ],
-          followUps: [
+          followUp: [
             "This is typically solved with standard backtracking. Explain how you can use a bitmask instead of a `visited` array to keep track of which elements have been used in the current permutation.",
             "How would you adapt the bitmasking approach to handle an input array with duplicate numbers?",
           ],
