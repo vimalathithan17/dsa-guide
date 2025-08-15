@@ -25,7 +25,7 @@ import { processRawData } from "./data.js";
 import { state, loadPreferences, savePreferences } from "./state.js";
 import * as UI from "./ui.js";
 import * as Events from "./events.js";
-import { initRouter, navigate, replaceSnapshot } from "./router.js";
+import { initRouter, replaceSnapshot } from "./router.js";
 
 // Build processed dataset and attach globally for UI module to consume (avoids circular imports)
 const rawData = [

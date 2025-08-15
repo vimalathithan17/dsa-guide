@@ -8,18 +8,6 @@ export const numericalData = {
   ],
   problems: [
     {
-      name: "Numerical Methods Intro",
-      description: "Problems related to numerical methods are coming soon.",
-      exampleTestCase: { input: "N/A", output: "N/A" },
-      followUp: [],
-      topicHints: [],
-      tags: [],
-      difficultyLevel: "Medium",
-      prepPriority: "Advanced Topic",
-    },
-  ],
-  problems: [
-    {
       name: "Check for Prime Number",
       description:
         "Given a number `n`, determine if it is a prime number. A prime number is a natural number greater than 1 that has no positive divisors other than 1 and itself.",
