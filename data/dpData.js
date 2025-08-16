@@ -1,4 +1,5 @@
 export const dpData = {
+  section: "dsa",
   supercategory: "Algorithmic Paradigms",
   category: "Dynamic Programming",
   description: "Breaking down problems into overlapping subproblems.",

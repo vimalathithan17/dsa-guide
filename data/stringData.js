@@ -1,4 +1,5 @@
 export const stringData = {
+  section: "dsa",
   supercategory: "Data Structures",
   category: "Strings",
   description: "Sequences of characters.",

@@ -1,4 +1,5 @@
 export const stackQueueData = {
+  section: "dsa",
   supercategory: "Data Structures",
   category: "Stacks and Queues",
   description:

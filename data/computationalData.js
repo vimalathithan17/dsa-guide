@@ -1,4 +1,5 @@
 export const computationalData = {
+  section: "dsa",
   supercategory: "Core Concepts",
   category: "Computational Geometry",
   description: "Algorithms for geometric problems.",

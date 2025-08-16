@@ -1,4 +1,5 @@
 export const recursionData = {
+  section: "dsa",
   supercategory: "Algorithmic Paradigms",
   category: "Recursion and Backtracking",
   description: "Solving problems by breaking them down into smaller instances.",

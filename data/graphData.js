@@ -1,4 +1,5 @@
 export const graphData = {
+  section: "dsa",
   supercategory: "Data Structures",
   category: "Graphs",
   description: "Data structures representing networks of nodes and edges.",

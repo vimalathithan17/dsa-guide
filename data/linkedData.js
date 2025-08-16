@@ -1,4 +1,5 @@
 export const linkedData = {
+  section: "dsa",
   supercategory: "Data Structures",
   category: "Linked List",
   description:

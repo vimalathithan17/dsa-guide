@@ -1,4 +1,5 @@
 export const treeData = {
+  section: "dsa",
   supercategory: "Data Structures",
   category: "Trees",
   description: "Hierarchical data structures.",

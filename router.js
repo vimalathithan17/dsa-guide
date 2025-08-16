@@ -8,6 +8,7 @@ function buildQuery(view, ctx = {}) {
   params.set("view", view);
   if (ctx.category) params.set("category", ctx.category);
   if (ctx.supercategory) params.set("supercategory", ctx.supercategory);
+  if (ctx.section) params.set("section", ctx.section);
   if (ctx.problemId) params.set("problem", ctx.problemId);
   // keep it small - do not serialize large sets here
   return "?" + params.toString();
@@ -26,6 +27,8 @@ export function navigate(view, context = {}) {
     activeTags: Array.from(state.activeTags),
     currentSort: state.currentSort,
     showCompleted: state.showCompleted,
+    // persist current section so history restores it
+    currentSection: state.currentSection,
     openProblemId: state.openProblemId || null,
     scrollY: window.scrollY || 0,
   };
@@ -63,8 +66,14 @@ export function initRouter(switchView) {
       state.activeTags = new Set(s.activeTags || []);
       state.currentSort = s.currentSort || state.currentSort;
       state.showCompleted = typeof s.showCompleted === "boolean" ? s.showCompleted : state.showCompleted;
+      // restore section if present
+      if (s.currentSection) state.currentSection = s.currentSection;
 
-      _switchView(s.view, s.context || {});
+      // ensure context carries section for switchView
+      const contextWithSection = Object.assign({}, s.context || {});
+      if (!contextWithSection.section && s.currentSection) contextWithSection.section = s.currentSection;
+
+      _switchView(s.view, contextWithSection || {});
 
       setTimeout(() => {
         if (s.openProblemId) {
@@ -78,7 +87,7 @@ export function initRouter(switchView) {
       const params = new URLSearchParams(location.search);
       // Prefer explicit query param. If none, default to dashboard (or problems if a problem id is present).
       const view = params.get("view") || (params.get("problem") ? "problems" : "dashboard");
-      const ctx = { category: params.get("category"), supercategory: params.get("supercategory"), problemId: params.get("problem") };
+      const ctx = { category: params.get("category"), supercategory: params.get("supercategory"), problemId: params.get("problem"), section: params.get("section") };
       const initial = {
         view,
         context: ctx,
@@ -108,6 +117,7 @@ export function initRouter(switchView) {
       activeTags: Array.from(state.activeTags),
       currentSort: state.currentSort,
       showCompleted: state.showCompleted,
+      currentSection: state.currentSection,
       scrollY: 0,
     };
     try {

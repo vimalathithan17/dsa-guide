@@ -28,6 +28,7 @@ export function render() {
   };
 
   dsaData.forEach((section) => {
+    if (section.section && section.section !== state.currentSection) return;
     if (state.activeSupercategories.size > 0 && !state.activeSupercategories.has(section.supercategory)) return;
     if (state.activeCategories.size > 0 && !state.activeCategories.has(section.category)) return;
     if (state.currentView === "dashboard") return;

@@ -1,4 +1,5 @@
 export const heapData = {
+  section: "dsa",
   supercategory: "Data Structures",
   category: "Heap",
   description: "A tree-based data structure for priority queue implementation.",

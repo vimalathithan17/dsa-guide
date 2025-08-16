@@ -13,42 +13,154 @@ export function attachSidebarEventListeners(container) {
 
    // Use event delegation so innerHTML replacements keep handlers working
    container.addEventListener('click', (e) => {
+     // helper to ensure parent section accordion resizes to fit child expansions
+     function syncAncestorHeights(el) {
+       if (!el) return;
+       const sectionParent = el.closest('.section-accordion-content');
+       if (!sectionParent) return;
+       // schedule after paint so scrollHeight reflects expanded/collapsed children
+       requestAnimationFrame(() => {
+         requestAnimationFrame(() => {
+           // if section is open, allow it to size naturally so nested accordions don't get clipped
+           if (sectionParent.classList.contains('open')) {
+             sectionParent.style.maxHeight = 'none';
+             sectionParent.style.overflow = '';
+           } else {
+             sectionParent.style.maxHeight = null;
+             sectionParent.style.overflow = 'hidden';
+           }
+         });
+       });
+     }
+
+     // helpers to open/close accordion content with smooth transition
+     function openAccordion(content, icon) {
+       if (!content) return;
+       const trigger = content.previousElementSibling;
+       content.classList.add('open');
+       // ensure overflow hidden during the transition, start from 0 to ensure transition
+       content.style.overflow = 'hidden';
+       content.style.maxHeight = '0px';
+       requestAnimationFrame(() => {
+         content.style.maxHeight = content.scrollHeight + 'px';
+         if (icon) icon.classList.add('rotate-180');
+         if (trigger) trigger.setAttribute('aria-expanded', 'true');
+         syncAncestorHeights(content);
+       });
+       // clean up after transition
+       function onEnd() {
+         // after expanding, allow the content to size naturally and allow sidebar to scroll
+         if (content.classList.contains('open')) {
+           content.style.maxHeight = 'none';
+           content.style.overflow = '';
+         }
+         content.removeEventListener('transitionend', onEnd);
+       }
+       content.addEventListener('transitionend', onEnd);
+     }
+
+     function closeAccordion(content, icon) {
+       if (!content) return;
+       // clear previous timer if any
+       if (content._closeTimer) {
+         clearTimeout(content._closeTimer);
+         content._closeTimer = null;
+       }
+       // if previously set to 'none', set to measured height first so we can animate to 0
+       // ensure overflow hidden during collapse so it animates correctly
+       content.style.overflow = 'hidden';
+       if (content.style.maxHeight === 'none' || content.style.maxHeight === '') {
+         content.style.maxHeight = content.scrollHeight + 'px';
+       }
+       requestAnimationFrame(() => {
+         content.style.maxHeight = '0px';
+         if (icon) icon.classList.remove('rotate-180');
+       });
+       // fallback: after transition duration, remove open class and clear maxHeight
+       content._closeTimer = setTimeout(() => {
+         content.classList.remove('open');
+         content.style.maxHeight = null;
+         // keep overflow hidden when collapsed
+         content.style.overflow = 'hidden';
+         content._closeTimer = null;
+         syncAncestorHeights(content);
+       }, 220); // match CSS transition 200ms + small buffer
+     }
+
      const link = e.target.closest('.nav-link');
      if (link && container.contains(link)) {
        e.preventDefault();
        const view = link.dataset.view;
        const category = link.dataset.category;
+       const section = link.dataset.section;
+       if (section) state.currentSection = section;
        state.activeCategories.clear();
        if (category) {
          state.activeCategories.add(category);
-         navigate('problems', { category });
+         navigate('problems', { category, section });
        } else {
-         navigate(view);
+         navigate(view, { section });
        }
        return;
      }
 
      const header = e.target.closest('.supercategory-btn');
      if (header && container.contains(header)) {
-       if (e.target.closest('.accordion-content')) return;
+       // allow toggling supercategory even when nested inside a section accordion
+       // find the accordion content reliably (immediate next element or within parent)
+       let content = header.nextElementSibling;
+       if (!content || !content.classList.contains('accordion-content')) {
+         content = header.parentElement ? header.parentElement.querySelector('.accordion-content') : null;
+       }
+       if (!content) return;
 
-       const content = header.nextElementSibling;
        const icon = header.querySelector('i');
-       const isOpening = !content.style.maxHeight;
+       const isOpen = content.classList.contains('open');
 
-       container.querySelectorAll('.accordion-content').forEach((c) => {
+       // close other supercategory accordions within the same group (avoid closing section accordions)
+       const groupRoot = header.parentElement || container;
+       groupRoot.querySelectorAll('.accordion-content.open').forEach((c) => {
          if (c !== content) {
+           c.classList.remove('open');
            c.style.maxHeight = null;
-           c.previousElementSibling.querySelector('i').classList.remove('rotate-180');
+           const prev = c.previousElementSibling;
+           if (prev && prev.querySelector('i')) prev.querySelector('i').classList.remove('rotate-180');
          }
        });
 
-       if (isOpening) {
-         content.style.maxHeight = content.scrollHeight + 'px';
-         icon.classList.add('rotate-180');
+       if (!isOpen) {
+         openAccordion(content, icon);
        } else {
-         content.style.maxHeight = null;
-         icon.classList.remove('rotate-180');
+         closeAccordion(content, icon);
+       }
+     }
+
+     const sectionBtn = e.target.closest('.section-btn');
+     if (sectionBtn && container.contains(sectionBtn)) {
+       // find the accordion content reliably
+       let content = sectionBtn.nextElementSibling;
+       if (!content || !content.classList.contains('section-accordion-content')) {
+         content = sectionBtn.parentElement ? sectionBtn.parentElement.querySelector('.section-accordion-content') : null;
+       }
+       if (!content) return;
+
+       const icon = sectionBtn.querySelector('i');
+       const isOpen = content.classList.contains('open');
+
+       // Allow multiple sections to stay open concurrently.
+       // If single-open behavior is desired later, reintroduce a close-other loop here or toggle via a config flag.
+
+       // ensure any open nested accordion-content inside this section are closed first
+       content.querySelectorAll('.accordion-content.open').forEach((nested) => {
+         const nestedIcon = nested.previousElementSibling ? nested.previousElementSibling.querySelector('i') : null;
+         // use closeAccordion to animate nested closing reliably
+         closeAccordion(nested, nestedIcon);
+       });
+
+       if (!isOpen) {
+         openAccordion(content, icon);
+       } else {
+         closeAccordion(content, icon);
        }
      }
    });

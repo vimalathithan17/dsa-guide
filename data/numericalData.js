@@ -1,4 +1,5 @@
 export const numericalData = {
+  section: "dsa",
   supercategory: "Core Concepts",
   category: "Numerical Methods",
   description: "Algorithms for solving mathematical problems numerically.",

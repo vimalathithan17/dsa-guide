@@ -1,6 +1,7 @@
 // state.js - central shared state and helpers
 export const state = {
   currentView: "dashboard",
+  currentSection: "dsa",
   activeSupercategories: new Set(),
   activeCategories: new Set(),
   activeSubcategories: new Set(),
@@ -28,6 +29,7 @@ export function savePrefsToLocalStorage() {
     localStorage.setItem("dsaGuideSort", state.currentSort);
     const navState = {
       currentView: state.currentView,
+      currentSection: state.currentSection,
       activeCategories: Array.from(state.activeCategories),
       activeSupercategories: Array.from(state.activeSupercategories),
       activeSubcategories: Array.from(state.activeSubcategories),
@@ -60,6 +62,7 @@ export function loadPrefsFromLocalStorage() {
     if (savedNav) {
       const nav = JSON.parse(savedNav);
       if (nav.currentView) state.currentView = nav.currentView;
+      if (nav.currentSection) state.currentSection = nav.currentSection;
       if (Array.isArray(nav.activeCategories)) state.activeCategories = new Set(nav.activeCategories);
       if (Array.isArray(nav.activeSupercategories)) state.activeSupercategories = new Set(nav.activeSupercategories);
       if (Array.isArray(nav.activeSubcategories)) state.activeSubcategories = new Set(nav.activeSubcategories);

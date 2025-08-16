@@ -20,6 +20,14 @@ import { sortingData } from "./data/sortingData.js";
 import { stackQueueData } from "./data/stackQueueData.js";
 import { stringData } from "./data/stringData.js";
 import { treeData } from "./data/treeData.js";
+import { ddlData } from "./data/ddlData.js";
+import { dmlData } from "./data/dmlData.js";
+import { plTriggerData } from "./data/plTriggerData.js";
+import { plProcedureData } from "./data/plProcedureData.js";
+import { plCursorData } from "./data/plCursorData.js";
+import { nosqlDocData } from "./data/nosqlDocData.js";
+import { nosqlKeyValData } from "./data/nosqlKeyValData.js";
+import { nosqlGraphData } from "./data/nosqlGraphData.js";
 
 import { processRawData } from "./data.js";
 import { state, loadPreferences, savePreferences } from "./state.js";
@@ -50,6 +58,14 @@ const rawData = [
   sortingData,
   dpData,
   branchData,
+  ddlData,
+  dmlData,
+  plTriggerData,
+  plProcedureData,
+  plCursorData,
+  nosqlDocData,
+  nosqlKeyValData,
+  nosqlGraphData,
 ];
 
 const dsaData = processRawData(rawData);
@@ -57,8 +73,12 @@ window.__DSA_DATA__ = dsaData;
 
 function switchView(viewName, context = {}) {
   state.currentView = viewName;
+  // if navigation provided a section in context, apply it so routes are section-aware
+  if (context && context.section) state.currentSection = context.section;
   state.activeSupercategories.clear();
-  document.querySelectorAll(".nav-link, .supercategory-btn").forEach((l) => l.classList.remove("active"));
+  document
+    .querySelectorAll(".nav-link, .supercategory-btn")
+    .forEach((l) => l.classList.remove("active"));
   UI.DOM.categoryInfoHeader.classList.add("hidden");
 
   state.activeCategories.clear();
@@ -79,7 +99,8 @@ function switchView(viewName, context = {}) {
     UI.DOM.problemsView.classList.add("hidden");
     UI.DOM.dashboardView.classList.remove("hidden");
     UI.DOM.mainHeaderTitle.textContent = "Dashboard";
-    UI.DOM.mainHeaderSubtitle.textContent = "Welcome back! Here's your progress at a glance.";
+    UI.DOM.mainHeaderSubtitle.textContent =
+      "Welcome back! Here's your progress at a glance.";
     document.getElementById("dashboard-btn")?.classList.add("active");
     UI.renderDashboard();
     savePreferences();
@@ -87,8 +108,11 @@ function switchView(viewName, context = {}) {
     UI.DOM.dashboardView.classList.add("hidden");
     UI.DOM.problemsView.classList.remove("hidden");
     UI.DOM.mainHeaderTitle.textContent = "All Problems";
-    UI.DOM.mainHeaderSubtitle.textContent = "Filter and sort through all the problems.";
-    document.getElementById("all-problems-sidebar-btn")?.classList.add("active");
+    UI.DOM.mainHeaderSubtitle.textContent =
+      "Filter and sort through all the problems.";
+    document
+      .getElementById("all-problems-sidebar-btn")
+      ?.classList.add("active");
     UI.DOM.headerActions.classList.remove("hidden");
     UI.populateFilterButtons();
     UI.render();
@@ -103,12 +127,20 @@ function switchView(viewName, context = {}) {
     UI.DOM.categoryInfoHeader.classList.remove("hidden");
     UI.DOM.categoryInfoTitle.textContent = categoryData.category;
     UI.DOM.categoryInfoDesc.textContent = categoryData.description;
-    UI.DOM.categoryInfoTips.innerHTML = categoryData.tips.map((tip) => `<li>${tip}</li>`).join("");
-    document.querySelector(`.nav-link[data-category="${context.category}"]`)?.classList.add("active");
+    UI.DOM.categoryInfoTips.innerHTML = categoryData.tips
+      .map((tip) => `<li>${tip}</li>`)
+      .join("");
+    document
+      .querySelector(`.nav-link[data-category="${context.category}"]`)
+      ?.classList.add("active");
     if (categoryData.subcategories && categoryData.subcategories.length > 0) {
       UI.DOM.subcategoryFiltersContainer.style.display = "block";
       UI.DOM.subcategoryFilters.innerHTML = "";
-      categoryData.subcategories.forEach((subcat) => UI.DOM.subcategoryFilters.appendChild(UI.createFilterButton(subcat.name, "subcategory", false)));
+      categoryData.subcategories.forEach((subcat) =>
+        UI.DOM.subcategoryFilters.appendChild(
+          UI.createFilterButton(subcat.name, "subcategory", false)
+        )
+      );
     }
     UI.DOM.headerActions.classList.remove("hidden");
     UI.populateFilterButtons();
@@ -120,7 +152,11 @@ function switchView(viewName, context = {}) {
     state.activeSupercategories.add(context.supercategory);
     UI.DOM.mainHeaderTitle.textContent = context.supercategory;
     UI.DOM.mainHeaderSubtitle.textContent = `All categories in ${context.supercategory}.`;
-    document.querySelector(`.supercategory-btn[data-supercategory="${context.supercategory}"]`)?.classList.add("active");
+    document
+      .querySelector(
+        `.supercategory-btn[data-supercategory="${context.supercategory}"]`
+      )
+      ?.classList.add("active");
     UI.DOM.categoryFiltersContainer.style.display = "block";
     UI.DOM.headerActions.classList.remove("hidden");
     UI.populateFilterButtons();
@@ -130,7 +166,8 @@ function switchView(viewName, context = {}) {
     UI.DOM.dashboardView.classList.add("hidden");
     UI.DOM.problemsView.classList.remove("hidden");
     UI.DOM.mainHeaderTitle.textContent = "Problems to Review";
-    UI.DOM.mainHeaderSubtitle.textContent = "All the problems you've bookmarked.";
+    UI.DOM.mainHeaderSubtitle.textContent =
+      "All the problems you've bookmarked.";
     document.getElementById("review-list-btn-sidebar")?.classList.add("active");
     UI.DOM.headerActions.classList.remove("hidden");
     UI.populateFilterButtons();
@@ -148,7 +185,9 @@ document.addEventListener("DOMContentLoaded", () => {
     searchInput: document.getElementById("search-input"),
     sortSelect: document.getElementById("sort-select"),
     showCompletedToggle: document.getElementById("show-completed-toggle"),
-    showCompletedToggleMobile: document.getElementById("show-completed-toggle-mobile"),
+    showCompletedToggleMobile: document.getElementById(
+      "show-completed-toggle-mobile"
+    ),
     darkModeToggle: document.getElementById("dark-mode-toggle"),
     darkModeToggleMobile: document.getElementById("dark-mode-toggle-mobile"),
     randomProblemBtn: document.getElementById("random-problem-btn"),
@@ -168,11 +207,17 @@ document.addEventListener("DOMContentLoaded", () => {
     reviewLaterCount: document.getElementById("review-later-count"),
     viewReviewListBtn: document.getElementById("view-review-list-btn"),
     allProblemsBtn: document.getElementById("all-problems-btn"),
-    categoryFiltersContainer: document.getElementById("category-filters-container"),
+    categoryFiltersContainer: document.getElementById(
+      "category-filters-container"
+    ),
     categoryFilters: document.getElementById("category-filters"),
-    subcategoryFiltersContainer: document.getElementById("subcategory-filters-container"),
+    subcategoryFiltersContainer: document.getElementById(
+      "subcategory-filters-container"
+    ),
     subcategoryFilters: document.getElementById("subcategory-filters"),
-    difficultyFiltersContainer: document.querySelector("#difficulty-filters div"),
+    difficultyFiltersContainer: document.querySelector(
+      "#difficulty-filters div"
+    ),
     priorityFiltersContainer: document.querySelector("#priority-filters div"),
     tagsFiltersContainer: document.querySelector("#tags-filters div"),
     topicHintFilter: document.getElementById("topic-hint-filter"),
@@ -211,9 +256,17 @@ document.addEventListener("DOMContentLoaded", () => {
     activeTags: Array.from(state.activeTags),
     currentSort: state.currentSort,
     showCompleted: state.showCompleted,
+    // include section so back/forward and deep links restore section context
+    currentSection: state.currentSection,
     scrollY: window.scrollY || 0,
   });
-  Events.attachSidebarEventListeners(document.getElementById("navigation"), switchView);
-  Events.attachSidebarEventListeners(document.getElementById("mobile-navigation"), switchView);
+  Events.attachSidebarEventListeners(
+    document.getElementById("navigation"),
+    switchView
+  );
+  Events.attachSidebarEventListeners(
+    document.getElementById("mobile-navigation"),
+    switchView
+  );
   Events.initializeEventListeners(switchView);
 });

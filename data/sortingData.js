@@ -1,4 +1,5 @@
 export const sortingData = {
+  section: "dsa",
   supercategory: "Algorithmic Paradigms",
   category: "Sorting and Searching",
   description: "Fundamental algorithms for ordering and finding data.",

@@ -1,4 +1,5 @@
 export const hashData = {
+  section: "dsa",
   supercategory: "Data Structures",
   category: "Hash Maps and Hash Sets",
   description:

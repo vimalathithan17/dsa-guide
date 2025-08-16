@@ -9,7 +9,7 @@ export function populateFilterButtons() {
   const supercategoryFiltersContainer = document.getElementById("supercategory-filters-container");
   const supercategoryFilters = document.getElementById("supercategory-filters");
   if (supercategoryFilters) supercategoryFilters.innerHTML = "";
-  const supercategories = Array.from(new Set(dsaData.map((cat) => cat.supercategory)));
+  const supercategories = Array.from(new Set(dsaData.filter(c => c.section === state.currentSection).map((cat) => cat.supercategory)));
   supercategories.forEach((supercat) => {
     const isActive = state.activeSupercategories.has(supercat);
     const button = createFilterButton(supercat, "supercategory", isActive);
@@ -23,10 +23,11 @@ export function populateFilterButtons() {
   if (categoryFilters) categoryFilters.innerHTML = "";
 
   let categoriesToShow = [];
+  const sectionFiltered = dsaData.filter(c => c.section === state.currentSection);
   if (state.activeSupercategories.size > 0) {
-    categoriesToShow = dsaData.filter((c) => state.activeSupercategories.has(c.supercategory)).map((c) => c.category);
+    categoriesToShow = sectionFiltered.filter((c) => state.activeSupercategories.has(c.supercategory)).map((c) => c.category);
   } else {
-    categoriesToShow = dsaData.map((c) => c.category);
+    categoriesToShow = sectionFiltered.map((c) => c.category);
   }
 
   categoriesToShow.forEach((cat) => {
@@ -38,7 +39,7 @@ export function populateFilterButtons() {
   const subcategoryFiltersContainer = document.getElementById("subcategory-filters-container");
   const subcategoryFilters = document.getElementById("subcategory-filters");
   const uniqueSubcategories = new Set();
-  dsaData.forEach((section) => {
+  sectionFiltered.forEach((section) => {
     if (state.activeCategories.size > 0 && !state.activeCategories.has(section.category)) return;
     if (section.subcategories) section.subcategories.forEach((s) => uniqueSubcategories.add(s.name));
   });
@@ -77,7 +78,7 @@ export function populateFilterButtons() {
 
   // Determine relevantProblems for tags/topic hints
   let relevantProblems = [];
-  dsaData.forEach((section) => {
+  sectionFiltered.forEach((section) => {
     if (state.activeSupercategories.size > 0 && !state.activeSupercategories.has(section.supercategory)) return;
     if (state.activeCategories.size > 0 && !state.activeCategories.has(section.category)) return;
     if (state.currentView === "dashboard") return;
@@ -92,7 +93,11 @@ export function populateFilterButtons() {
   const currentTopicHints = new Set(["All"]);
   relevantProblems.forEach((problem) => {
     if (problem.tags) problem.tags.forEach((t) => currentTags.add(t));
-    if (problem.topicHints) problem.topicHints.split(" / ").forEach((h) => currentTopicHints.add(h.trim()));
+    if (Array.isArray(problem.topicHints)) {
+      problem.topicHints.forEach((h) => currentTopicHints.add(h.trim()));
+    } else if (typeof problem.topicHints === 'string' && problem.topicHints.trim().length > 0) {
+      problem.topicHints.split(" / ").forEach((h) => currentTopicHints.add(h.trim()));
+    }
   });
 
   tagsFiltersContainer.innerHTML = "";

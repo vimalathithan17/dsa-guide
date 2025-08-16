@@ -1,4 +1,5 @@
 export const divideData = {
+  section: "dsa",
   supercategory: "Algorithmic Paradigms",
   category: "Divide and Conquer",
   description: "Divide, solve subproblems, and combine results.",

@@ -1,4 +1,5 @@
 export const patternData = {
+  section: "dsa",
   supercategory: "Core Concepts",
   category: "Pattern Printing",
   description: "Using loops to print various shapes and patterns.",

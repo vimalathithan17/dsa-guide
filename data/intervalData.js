@@ -1,4 +1,5 @@
 export const intervalData = {
+  section: "dsa",
   supercategory: "Algorithmic Paradigms",
   category: "Interval Problems",
   description: "Problems involving ranges or intervals.",

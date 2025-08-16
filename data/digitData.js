@@ -1,4 +1,5 @@
 export const digitData = {
+  section: "dsa",
   supercategory: "Core Concepts",
   category: "Digit Manipulation",
   description: "Techniques for processing numbers digit by digit.",

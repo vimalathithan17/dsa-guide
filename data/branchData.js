@@ -1,4 +1,5 @@
 export const branchData = {
+  section: "dsa",
   supercategory: "Algorithmic Paradigms",
   category: "Branch and Bound",
   description: "An optimization technique for finding optimal solutions.",

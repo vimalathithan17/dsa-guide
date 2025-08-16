@@ -1,4 +1,5 @@
 export const greedyData = {
+  section: "dsa",
   supercategory: "Algorithmic Paradigms",
   category: "Greedy",
   description: "Making the locally optimal choice at each step.",

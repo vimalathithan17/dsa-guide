@@ -1,4 +1,5 @@
 export const arrayData = {
+  section: "dsa",
   supercategory: "Data Structures",
   category: "Arrays",
   description: "The most fundamental data structure.",

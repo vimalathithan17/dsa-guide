@@ -1,4 +1,5 @@
 export const bitData = {
+  section: "dsa",
   supercategory: "Core Concepts",
   category: "Bit Manipulation",
   description: "Directly manipulating the binary representation of numbers.",

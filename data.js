@@ -24,6 +24,7 @@ export function processRawData(data) {
 
   data.forEach((categoryData) => {
     const newCategory = {
+      section: categoryData.section || "dsa",
       supercategory: categoryData.supercategory,
       category: categoryData.category,
       description: categoryData.description,
