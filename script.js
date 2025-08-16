@@ -33,7 +33,7 @@ import { processRawData } from "./data.js";
 import { state, loadPreferences, savePreferences } from "./state.js";
 import * as UI from "./ui.js";
 import * as Events from "./events.js";
-import { initRouter, replaceSnapshot } from "./router.js";
+import { initRouter, replaceSnapshot, navigate } from "./router.js";
 
 // Build processed dataset and attach globally for UI module to consume (avoids circular imports)
 const rawData = [
@@ -71,6 +71,81 @@ const rawData = [
 const dsaData = processRawData(rawData);
 window.__DSA_DATA__ = dsaData;
 
+function renderBreadcrumb(viewName, context = {}) {
+  const bc = UI.DOM.breadcrumb;
+  if (!bc) return;
+
+  // Hide on dashboard
+  if (viewName === "dashboard") {
+    bc.classList.add("hidden");
+    bc.innerHTML = "";
+    return;
+  }
+
+  const segments = [];
+
+  // Helper to push section if present
+  const pushSectionIf = (ctx) => {
+    if (ctx && ctx.section) {
+      segments.push({ label: `Section: ${ctx.section}`, view: "all-problems", ctx: { section: ctx.section } });
+    }
+  };
+
+  if (viewName === "all-problems") {
+    bc.classList.remove("hidden");
+    if (context && context.section) {
+      segments.push({ label: `Section: ${context.section}`, view: "all-problems", ctx: { section: context.section } });
+    } else {
+      segments.push({ label: "All Sections", view: "all-problems", ctx: {} });
+    }
+  } else if (viewName === "problems" && context.category) {
+    bc.classList.remove("hidden");
+    pushSectionIf(context);
+    segments.push({ label: context.category, view: "problems", ctx: { category: context.category, section: context.section } });
+  } else if (viewName === "supercategory" && context.supercategory) {
+    bc.classList.remove("hidden");
+    pushSectionIf(context);
+    segments.push({ label: context.supercategory, view: "supercategory", ctx: { supercategory: context.supercategory, section: context.section } });
+  } else if (viewName === "review") {
+    bc.classList.remove("hidden");
+    pushSectionIf(context);
+    segments.push({ label: "Review List", view: "review", ctx: { section: context.section } });
+  } else {
+    bc.classList.remove("hidden");
+    segments.push({ label: "All Sections", view: "all-problems", ctx: {} });
+  }
+
+  // Render clickable segments; last segment is current and not clickable
+  bc.innerHTML = segments
+    .map((s, i) => {
+      const isLast = i === segments.length - 1;
+      if (!isLast) {
+        return `<a href="#" class="breadcrumb-link" data-view="${s.view}" data-section="${s.ctx.section || ""}" data-category="${s.ctx.category || ""}" data-supercategory="${s.ctx.supercategory || ""}">${s.label}</a><span class="breadcrumb-sep">›</span>`;
+      }
+      return `<span class="breadcrumb-current">${s.label}</span>`;
+    })
+    .join("");
+
+  // Delegated click handler for breadcrumb links
+  bc.onclick = (ev) => {
+    const a = ev.target.closest && ev.target.closest('.breadcrumb-link');
+    if (!a) return;
+    ev.preventDefault();
+    const view = a.dataset.view;
+    const ctx = {};
+    if (a.dataset.section) ctx.section = a.dataset.section;
+    if (a.dataset.category) ctx.category = a.dataset.category;
+    if (a.dataset.supercategory) ctx.supercategory = a.dataset.supercategory;
+    // Use router.navigate so history is maintained
+    try {
+      navigate(view, ctx);
+    } catch (e) {
+      // fallback: directly switch view
+      switchView(view, ctx);
+    }
+  };
+}
+
 function switchView(viewName, context = {}) {
   state.currentView = viewName;
   // if navigation provided a section in context, apply it so routes are section-aware
@@ -101,6 +176,8 @@ function switchView(viewName, context = {}) {
     UI.DOM.mainHeaderTitle.textContent = "Dashboard";
     UI.DOM.mainHeaderSubtitle.textContent =
       "Welcome back! Here's your progress at a glance.";
+    // breadcrumb hidden on dashboard
+    // replaced by renderBreadcrumb
     document.getElementById("dashboard-btn")?.classList.add("active");
     UI.renderDashboard();
     savePreferences();
@@ -174,6 +251,14 @@ function switchView(viewName, context = {}) {
     UI.render();
     savePreferences();
   }
+
+  // render/update breadcrumb for the current view and context
+  try {
+    renderBreadcrumb(viewName, context);
+  } catch (e) {
+    // swallow breadcrumb errors so navigation still works
+    console.warn('breadcrumb render failed', e);
+  }
 }
 
 // INITIALIZATION
@@ -225,6 +310,7 @@ document.addEventListener("DOMContentLoaded", () => {
     problemsView: document.getElementById("problems-view"),
     emptyState: document.getElementById("empty-state"),
     dashboardCategories: document.getElementById("dashboard-categories"),
+    breadcrumb: document.getElementById("breadcrumb"),
     mainHeaderTitle: document.getElementById("main-header-title"),
     mainHeaderSubtitle: document.getElementById("main-header-subtitle"),
     toast: document.getElementById("toast"),
