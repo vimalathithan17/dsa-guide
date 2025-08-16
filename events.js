@@ -61,6 +61,7 @@ export function attachSidebarEventListeners(container) {
 
      function closeAccordion(content, icon) {
        if (!content) return;
+       const trigger = content.previousElementSibling;
        // clear previous timer if any
        if (content._closeTimer) {
          clearTimeout(content._closeTimer);
@@ -75,6 +76,7 @@ export function attachSidebarEventListeners(container) {
        requestAnimationFrame(() => {
          content.style.maxHeight = '0px';
          if (icon) icon.classList.remove('rotate-180');
+         if (trigger) trigger.setAttribute('aria-expanded', 'false');
        });
        // fallback: after transition duration, remove open class and clear maxHeight
        content._closeTimer = setTimeout(() => {
@@ -83,6 +85,9 @@ export function attachSidebarEventListeners(container) {
          // keep overflow hidden when collapsed
          content.style.overflow = 'hidden';
          content._closeTimer = null;
+         // ensure trigger reflects closed state
+         if (trigger) trigger.setAttribute('aria-expanded', 'false');
+         if (icon) icon.classList.remove('rotate-180');
          syncAncestorHeights(content);
        }, 220); // match CSS transition 200ms + small buffer
      }
@@ -217,10 +222,16 @@ export function initializeEventListeners() {
 
    const homeBtn = document.getElementById("home-btn");
    if (homeBtn) homeBtn.addEventListener("click", () => navigate("dashboard"));
-   const allProblemsBtn = document.getElementById("all-problems-btn");
-   if (allProblemsBtn) allProblemsBtn.addEventListener("click", () => { state.activeCategories.clear(); state.activeSupercategories.clear(); navigate("all-problems"); });
    const viewReviewBtn = document.getElementById("view-review-list-btn");
-   if (viewReviewBtn) viewReviewBtn.addEventListener("click", () => { state.activeCategories.clear(); state.activeSupercategories.clear(); navigate("review"); });
+   if (viewReviewBtn) {
+     // hide global review button when per-section review is used
+     viewReviewBtn.style.display = 'none';
+   }
+   const allProblemsBtn = document.getElementById("all-problems-btn");
+   if (allProblemsBtn) {
+     // hide global all-problems button when per-section navigation is preferred
+     allProblemsBtn.style.display = 'none';
+   }
 
    const filterBtn = document.getElementById("filter-btn");
    if (filterBtn) filterBtn.addEventListener("click", () => { document.getElementById("filter-panel").classList.add("open"); document.getElementById("overlay").classList.add("visible"); });

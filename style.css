@@ -219,10 +219,21 @@ body.dark .text-slate-500 {
 body.dark .nav-link {
   color: #94a3b8;
 }
+/* Subtle hover for nav items and accordion headers in dark mode */
 body.dark .nav-link:hover,
-body.dark .nav-link.active {
-  background-color: #1f3044;
+body.dark .supercategory-btn:hover,
+body.dark .section-btn:hover {
+  background-color: rgba(255,255,255,0.02); /* very subtle lift */
+  color: #9fe7db; /* muted teal */
+  box-shadow: inset 4px 0 0 rgba(45,212,191,0.06); /* faint left accent */
+}
+/* Active state remains more prominent */
+body.dark .nav-link.active,
+body.dark .supercategory-btn[aria-expanded="true"],
+body.dark .section-btn[aria-expanded="true"] {
+  background-color: rgba(20,184,166,0.08);
   color: #2dd4bf;
+  box-shadow: inset 4px 0 0 rgba(45,212,191,0.18);
 }
 body.dark .progress-bar-container {
   background-color: #475569;

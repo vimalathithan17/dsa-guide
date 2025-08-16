@@ -11,7 +11,9 @@ function buildQuery(view, ctx = {}) {
   if (ctx.section) params.set("section", ctx.section);
   if (ctx.problemId) params.set("problem", ctx.problemId);
   // keep it small - do not serialize large sets here
-  return "?" + params.toString();
+  const qs = params.toString();
+  // return pathname + query if there are params, otherwise just pathname (avoids a lone '?')
+  return qs ? `${location.pathname}?${qs}` : location.pathname;
 }
 
 export function navigate(view, context = {}) {
