@@ -74,4 +74,65 @@ export function renderSidebar() {
   const sidebarHTML = generateSidebarHTML();
   DOM.navigation.innerHTML = sidebarHTML;
   DOM.mobileNavigation.innerHTML = sidebarHTML;
+
+  // restore open state from persisted state
+  try {
+    const openSections = state.openSections || new Set();
+    const openSuper = state.openSupercategories || {};
+
+    // helper to open content element
+    function reveal(content, trigger) {
+      if (!content) return;
+      content.classList.add('open');
+      // allow it to size naturally
+      content.style.maxHeight = 'none';
+      content.style.overflow = '';
+      if (trigger) trigger.setAttribute('aria-expanded', 'true');
+      const icon = trigger ? trigger.querySelector('i') : null;
+      if (icon) icon.classList.add('rotate-180');
+    }
+
+    // open sections
+    DOM.navigation.querySelectorAll('.section-group').forEach((sg) => {
+      const btn = sg.querySelector('.section-btn');
+      if (!btn) return;
+      const sec = btn.dataset.section;
+      const content = sg.querySelector('.section-accordion-content');
+      if (openSections && openSections.has && openSections.has(sec)) {
+        reveal(content, btn);
+      }
+
+      // open supercategories within this section
+      const superOpenSet = openSuper[sec];
+      if (superOpenSet) {
+        sg.querySelectorAll('.supercategory-btn').forEach((scBtn) => {
+          const name = scBtn.dataset.supercategory;
+          const scContent = scBtn.nextElementSibling && scBtn.nextElementSibling.classList.contains('accordion-content') ? scBtn.nextElementSibling : scBtn.parentElement ? scBtn.parentElement.querySelector('.accordion-content') : null;
+          if (superOpenSet.has && superOpenSet.has(name)) reveal(scContent, scBtn);
+        });
+      }
+    });
+
+    // mirror the same for mobile nav
+    DOM.mobileNavigation.querySelectorAll('.section-group').forEach((sg) => {
+      const btn = sg.querySelector('.section-btn');
+      if (!btn) return;
+      const sec = btn.dataset.section;
+      const content = sg.querySelector('.section-accordion-content');
+      if (openSections && openSections.has && openSections.has(sec)) {
+        reveal(content, btn);
+      }
+      const superOpenSet = openSuper[sec];
+      if (superOpenSet) {
+        sg.querySelectorAll('.supercategory-btn').forEach((scBtn) => {
+          const name = scBtn.dataset.supercategory;
+          const scContent = scBtn.nextElementSibling && scBtn.nextElementSibling.classList.contains('accordion-content') ? scBtn.nextElementSibling : scBtn.parentElement ? scBtn.parentElement.querySelector('.accordion-content') : null;
+          if (superOpenSet.has && superOpenSet.has(name)) reveal(scContent, scBtn);
+        });
+      }
+    });
+  } catch (e) {
+    // non-fatal
+    console.warn('restore sidebar open state failed', e);
+  }
 }

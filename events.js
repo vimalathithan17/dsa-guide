@@ -135,8 +135,23 @@ export function attachSidebarEventListeners(container) {
 
        if (!isOpen) {
          openAccordion(content, icon);
+         // persist open supercategory within this section
+         try {
+           state.openSupercategories = state.openSupercategories || {};
+           const sec = header.dataset.section || state.currentSection || 'default';
+           if (!state.openSupercategories[sec]) state.openSupercategories[sec] = new Set();
+           state.openSupercategories[sec].add(header.dataset.supercategory);
+           savePreferences();
+         } catch (err) { console.warn('persist supercat open failed', err); }
        } else {
          closeAccordion(content, icon);
+         try {
+           const sec = header.dataset.section || state.currentSection || 'default';
+           if (state.openSupercategories && state.openSupercategories[sec]) {
+             state.openSupercategories[sec].delete(header.dataset.supercategory);
+             savePreferences();
+           }
+         } catch (err) { /* ignore */ }
        }
      }
 
@@ -164,8 +179,19 @@ export function attachSidebarEventListeners(container) {
 
        if (!isOpen) {
          openAccordion(content, icon);
+         try {
+           state.openSections = state.openSections || new Set();
+           state.openSections.add(sectionBtn.dataset.section);
+           savePreferences();
+         } catch (err) { console.warn('persist section open failed', err); }
        } else {
          closeAccordion(content, icon);
+         try {
+           if (state.openSections) {
+             state.openSections.delete(sectionBtn.dataset.section);
+             savePreferences();
+           }
+         } catch (err) { /* ignore */ }
        }
      }
    });

@@ -14,6 +14,12 @@ export const state = {
   isDarkMode: false,
   completedProblems: new Set(),
   reviewLaterProblems: new Set(),
+  // persisted UI-state
+  openSections: new Set(), // names of sections that are expanded
+  // map of sectionName -> Set of open supercategories within that section
+  openSupercategories: {},
+  // per-section simple preferences (topicHint, sort, showCompleted)
+  perSectionFilters: {},
 };
 
 export function getProblemId(problem) {
@@ -27,6 +33,19 @@ export function savePrefsToLocalStorage() {
     localStorage.setItem("dsaGuideShowCompleted", state.showCompleted);
     localStorage.setItem("dsaGuideDarkMode", state.isDarkMode);
     localStorage.setItem("dsaGuideSort", state.currentSort);
+
+    // persist per-section filters for the current section as a convenience
+    try {
+      state.perSectionFilters = state.perSectionFilters || {};
+      state.perSectionFilters[state.currentSection] = {
+        topicHint: state.activeTopicHint,
+        currentSort: state.currentSort,
+        showCompleted: state.showCompleted,
+      };
+    } catch (e) {
+      // ignore
+    }
+
     const navState = {
       currentView: state.currentView,
       currentSection: state.currentSection,
@@ -34,6 +53,13 @@ export function savePrefsToLocalStorage() {
       activeSupercategories: Array.from(state.activeSupercategories),
       activeSubcategories: Array.from(state.activeSubcategories),
       activeTopicHint: state.activeTopicHint,
+      // include persisted open/collapse info
+      openSections: Array.from(state.openSections || []),
+      openSupercategories: Object.keys(state.openSupercategories || {}).reduce((acc, k) => {
+        acc[k] = Array.from(state.openSupercategories[k] || []);
+        return acc;
+      }, {}),
+      perSectionFilters: state.perSectionFilters || {},
     };
     localStorage.setItem("dsaGuideNav", JSON.stringify(navState));
   } catch (e) {
@@ -67,6 +93,23 @@ export function loadPrefsFromLocalStorage() {
       if (Array.isArray(nav.activeSupercategories)) state.activeSupercategories = new Set(nav.activeSupercategories);
       if (Array.isArray(nav.activeSubcategories)) state.activeSubcategories = new Set(nav.activeSubcategories);
       if (nav.activeTopicHint) state.activeTopicHint = nav.activeTopicHint;
+      // restore openSections/openSupercategories
+      if (Array.isArray(nav.openSections)) state.openSections = new Set(nav.openSections);
+      if (nav.openSupercategories && typeof nav.openSupercategories === 'object') {
+        state.openSupercategories = {};
+        Object.keys(nav.openSupercategories).forEach((k) => {
+          state.openSupercategories[k] = new Set(nav.openSupercategories[k]);
+        });
+      }
+      if (nav.perSectionFilters && typeof nav.perSectionFilters === 'object') state.perSectionFilters = nav.perSectionFilters;
+
+      // if per-section filters exist for the current section, apply them
+      if (state.perSectionFilters && state.perSectionFilters[state.currentSection]) {
+        const sf = state.perSectionFilters[state.currentSection];
+        if (sf.topicHint) state.activeTopicHint = sf.topicHint;
+        if (sf.currentSort) state.currentSort = sf.currentSort;
+        if (typeof sf.showCompleted !== 'undefined') state.showCompleted = sf.showCompleted;
+      }
     }
   } catch (e) {
     console.warn("Failed to load preferences:", e);
