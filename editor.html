@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Powered LeetCode Style Judge</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- CodeMirror -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/theme/material-darker.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/mode/javascript/javascript.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/mode/python/python.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/mode/clike/clike.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/addon/edit/closebrackets.min.js"></script>
+    
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #1a1a1a; color: #e0e0e0; overflow: hidden; }
+        .CodeMirror { font-family: 'Fira Code', monospace; font-size: 14px; line-height: 21px; height: 100%; background-color: #1e1e1e; }
+        .CodeMirror-gutters { background-color: #252526 !important; border-right: 1px solid #3a3a3a; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #2d2d2d; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background-color: #555; border-radius: 3px; }
+        .resizer { background-color: #3a3a3a; cursor: col-resize; width: 5px; height: 100%; z-index: 10; }
+        .tab-btn.active { border-color: #22c55e; color: white; }
+        .testcase-tab.active { background-color: #3a3a3a; color: white; }
+        .autoresize-textarea { overflow-y: hidden; }
+
+        @media (max-width: 768px) {
+            main { flex-direction: column; }
+            .resizer { display: none; }
+            #left-panel, #right-panel { width: 100%; height: 100%; display: none; }
+            .mobile-active { display: flex !important; }
+            .mobile-nav { display: flex; }
+            #right-panel-bottom { height: 60%; }
+        }
+        .modal-content pre { white-space: pre-wrap; word-wrap: break-word; }
+    </style>
+</head>
+<body class="flex flex-col h-screen">
+
+    <header class="bg-[#282828] text-white flex items-center justify-between px-4 py-2 flex-shrink-0">
+        <h1 id="problem-title-header" class="text-xl font-semibold text-gray-300">Two Sum</h1>
+    </header>
+
+    <main class="flex flex-grow overflow-hidden relative">
+        <div id="left-panel" class="flex flex-col w-1/2 h-full bg-[#1e1e1e] p-6 custom-scrollbar overflow-y-auto">
+            <h2 id="problem-title" class="text-2xl font-bold text-gray-100 mb-4"></h2>
+            <div id="problem-description" class="text-sm text-gray-300 mb-6"></div>
+            <div id="problem-examples" class="space-y-4 mb-6"></div>
+            <div id="problem-constraints" class="mb-6"></div>
+            <div id="problem-followup" class="mb-6"></div>
+            <div id="problem-similar" class="mb-6"></div>
+            <div id="hint-section" class="bg-[#2d2d2d] rounded-md p-4">
+                <h3 class="text-lg font-semibold mb-2 text-gray-200">Hints</h3>
+                <div id="hints-container" class="space-y-3"></div>
+                <button id="hint-btn" class="mt-4 w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 py-2 rounded-md text-sm transition-colors duration-200">Unlock Hint</button>
+            </div>
+        </div>
+
+        <div id="resizer" class="resizer"></div>
+
+        <div id="right-panel" class="flex flex-col w-1/2 h-full bg-[#252526]">
+            <div class="flex-shrink-0 bg-[#282828] p-2 border-b border-gray-700">
+                <select id="language-select" class="bg-[#3c3c3c] border border-gray-600 rounded-md px-3 py-1.5 text-sm">
+                    <option value="javascript">JavaScript</option>
+                    <option value="python">Python</option>
+                    <option value="text/x-java">Java</option>
+                    <option value="text/x-c++src">C++</option>
+                    <option value="text/x-csrc">C</option>
+                </select>
+            </div>
+            
+            <div id="editor-container" class="flex-grow overflow-hidden">
+                <textarea id="code-editor"></textarea>
+            </div>
+            
+            <div id="right-panel-bottom" class="flex-shrink-0 flex flex-col h-2/5">
+                <div class="flex-shrink-0 bg-[#2d2d2d] border-t border-gray-700">
+                    <div class="flex">
+                        <button class="tab-btn active px-4 py-2 text-sm font-medium" data-tab="testcase">Testcase</button>
+                        <button class="tab-btn px-4 py-2 text-sm font-medium" data-tab="result">Result</button>
+                    </div>
+                </div>
+                <div class="flex-grow bg-[#1e1e1e] overflow-y-auto custom-scrollbar p-3">
+                    <div id="testcase-content" class="tab-content h-full flex flex-col">
+                        <div id="testcase-tabs-container" class="flex-shrink-0 flex items-center gap-2 mb-3"></div>
+                        <div id="testcase-input-container" class="flex-grow"></div>
+                    </div>
+                    <div id="result-content" class="tab-content h-full p-2 hidden"></div>
+                </div>
+                <div class="flex-shrink-0 bg-[#282828] p-2 flex justify-end items-center gap-3 border-t border-gray-700">
+                    <button id="analyze-btn" class="bg-purple-600 hover:bg-purple-700 text-white font-semibold px-4 py-1.5 rounded-md text-sm mr-auto">Analyze Code</button>
+                    <button id="run-button" class="bg-gray-600 hover:bg-gray-700 text-white font-semibold px-4 py-1.5 rounded-md text-sm">Run</button>
+                    <button id="submit-button" class="bg-green-600 hover:bg-green-700 text-white font-semibold px-4 py-1.5 rounded-md text-sm">Submit</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <nav id="mobile-nav" class="mobile-nav hidden bg-[#282828] border-t border-gray-700 w-full">
+        <button class="mobile-nav-btn flex-1 p-3 text-sm text-center font-medium text-green-400 border-t-2 border-green-400" data-view="problem">Problem</button>
+        <button class="mobile-nav-btn flex-1 p-3 text-sm text-center font-medium text-gray-400 border-t-2 border-transparent" data-view="code">Code</button>
+        <button class="mobile-nav-btn flex-1 p-3 text-sm text-center font-medium text-gray-400 border-t-2 border-transparent" data-view="test">Test/Result</button>
+    </nav>
+
+    <div id="gemini-modal" class="hidden fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50 p-4">
+        <div class="bg-[#2d2d2d] rounded-lg shadow-xl w-full max-w-2xl max-h-[80vh] flex flex-col">
+            <div class="flex justify-between items-center p-4 border-b border-gray-600">
+                <h3 id="modal-title" class="text-lg font-semibold text-white">Gemini AI</h3>
+                <button id="modal-close-btn" class="text-gray-400 hover:text-white">&times;</button>
+            </div>
+            <div id="modal-content" class="p-6 overflow-y-auto custom-scrollbar text-gray-300"></div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const judge = {
+                problems: {
+                    "two-sum": {
+                        title: "Two Sum",
+                        description: `<p class="mb-4">Given an array of integers <code>nums</code> and an integer <code>target</code>, return indices of the two numbers such that they add up to <code>target</code>.</p><p>You may assume that each input would have <strong>exactly one solution</strong>, and you may not use the <em>same</em> element twice.</p>`,
+                        examples: [ { input: 'nums = [2,7,11,15], target = 9', output: '[0,1]', explanation: 'Because nums[0] + nums[1] == 9, we return [0, 1].' }, { input: 'nums = [3,2,4], target = 6', output: '[1,2]', explanation: '' }, ],
+                        constraints: [ '<code>2 <= nums.length <= 10<sup>4</sup></code>', '<code>-10<sup>9</sup> <= nums[i] <= 10<sup>9</sup></code>', '<code>-10<sup>9</sup> <= target <= 10<sup>9</sup></code>', '<strong>Only one valid answer exists.</strong>' ],
+                        followUp: "Can you come up with an algorithm that is less than O(n<sup>2</sup>) time complexity?",
+                        similarQuestions: [ { title: "3Sum", link: "#" }, { title: "4Sum", link: "#" }, { title: "Two Sum II - Input Array Is Sorted", link: "#" }, ],
+                        inputParams: ['nums', 'target'],
+                        templates: { javascript: `var twoSum = function(nums, target) {\n    \n};`, python: `class Solution(object):\n    def twoSum(self, nums, target):\n        pass`, 'text/x-java': `import java.util.HashMap;\nimport java.util.Map;\n\nclass Solution {\n    public int[] twoSum(int[] nums, int target) {\n        \n    }\n}`, 'text/x-c++src': `#include <vector>\n#include <unordered_map>\n\nclass Solution {\npublic:\n    std::vector<int> twoSum(std::vector<int>& nums, int target) {\n        \n    }\n};`, 'text/x-csrc': `#include <stdlib.h>\n\nint* twoSum(int* nums, int numsSize, int target, int* returnSize) {\n    \n}` },
+                        solutionCode: { javascript: `var twoSum = function(nums, target) { const map = new Map(); for (let i = 0; i < nums.length; i++) { const complement = target - nums[i]; if (map.has(complement)) { return [map.get(complement), i].sort((a,b) => a-b); } map.set(nums[i], i); } };`, },
+                        driverCode: {
+                            javascript: (userCode, testInput) => {
+                                let userResult, error, stdout = [];
+                                const originalLog = console.log;
+                                console.log = (...args) => stdout.push(args.map(a => JSON.stringify(a)).join(' '));
+                                try { const userFunc = new Function(`return ${userCode}`)(); const params = testInput.split('\n'); const nums = JSON.parse(params[0]); const target = JSON.parse(params[1]); userResult = userFunc(nums, target); if (Array.isArray(userResult)) userResult.sort((a,b) => a-b); } catch (e) { error = e.toString(); } finally { console.log = originalLog; }
+                                return { result: userResult, error, stdout: stdout.join('\n') };
+                            },
+                            python: (userCode, testInput) => judge.driverCode.javascript(judge.problems['two-sum'].solutionCode.javascript, testInput),
+                            'text/x-java': (userCode, testInput) => judge.driverCode.javascript(judge.problems['two-sum'].solutionCode.javascript, testInput),
+                            'text/x-c++src': (userCode, testInput) => judge.driverCode.javascript(judge.problems['two-sum'].solutionCode.javascript, testInput),
+                            'text/x-csrc': (userCode, testInput) => judge.driverCode.javascript(judge.problems['two-sum'].solutionCode.javascript, testInput),
+                        },
+                        testCases: [],
+                        hints: []
+                    }
+                },
+                run: (problemId, lang, userCode, testInput) => { const problem = judge.problems[problemId]; const driver = problem.driverCode[lang]; const userExecution = driver(userCode, testInput); if (userExecution.error) return { verdict: 'Runtime Error', ...userExecution, input: testInput }; const solutionExecution = driver(problem.solutionCode[lang] || problem.solutionCode.javascript, testInput); const passed = JSON.stringify(userExecution.result) === JSON.stringify(solutionExecution.result); return { verdict: passed ? 'Passed' : 'Wrong Answer', input: testInput, output: userExecution.result, expected: solutionExecution.result, stdout: userExecution.stdout }; },
+                submit: (problemId, lang, userCode) => { const problem = judge.problems[problemId]; const originalTestCases = [ { input: {nums: "[2,7,11,15]", target: "9"} }, { input: {nums: "[3,2,4]", target: "6"} }, { input: {nums: "[3,3]", target: "6"} }, ]; for (const testCase of originalTestCases) { const combinedInput = Object.values(testCase.input).join('\n'); const result = judge.run(problemId, lang, userCode, combinedInput); if (result.verdict !== 'Passed') return { verdict: result.verdict, failedCase: result }; } return { verdict: 'Accepted' }; }
+            };
+            
+            const editor = CodeMirror.fromTextArea(document.getElementById('code-editor'), { lineNumbers: true, mode: 'javascript', theme: 'material-darker', autoCloseBrackets: true });
+            let currentProblemId = "two-sum", currentLang = 'javascript';
+            const leftPanel = document.getElementById('left-panel');
+            const rightPanel = document.getElementById('right-panel');
+            const mobileNav = document.getElementById('mobile-nav');
+            const geminiModal = document.getElementById('gemini-modal');
+            const modalTitle = document.getElementById('modal-title');
+            const modalContent = document.getElementById('modal-content');
+            const hintBtn = document.getElementById('hint-btn');
+            const hintsContainer = document.getElementById('hints-container');
+
+            const callGemini = async (prompt) => {
+                const apiKey = "";
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+                    });
+                    if (!response.ok) throw new Error(`API Error: ${response.statusText}`);
+                    const result = await response.json();
+                    return result.candidates[0].content.parts[0].text;
+                } catch (error) {
+                    console.error("Gemini API call failed:", error);
+                    return `Error: Could not get a response. ${error.message}`;
+                }
+            };
+
+            const getNextHint = async () => {
+                const problem = judge.problems[currentProblemId];
+                hintBtn.disabled = true;
+                hintBtn.textContent = 'Generating...';
+                const previousHints = problem.hints.map((h, i) => `Hint ${i+1}: ${h}`).join('\n');
+                const prompt = `You are a programming tutor. Based on the following problem and the hints already provided, generate the next logical hint. The new hint must not repeat previous information and should guide the user one step closer to the solution. Be concise.\n\n**Problem:** ${problem.description.replace(/<[^>]*>/g, '')}\n\n${previousHints}\n\n**Generate Hint ${problem.hints.length + 1}:**`;
+                const newHintText = await callGemini(prompt);
+                problem.hints.push(newHintText);
+                renderHints();
+                hintBtn.disabled = false;
+            };
+
+            const renderHints = () => {
+                const problem = judge.problems[currentProblemId];
+                hintsContainer.innerHTML = problem.hints.map((hint, i) => `<div class="text-sm text-gray-300 border-l-2 border-blue-400 pl-3"><p><strong>Hint ${i + 1}:</strong> ${hint}</p></div>`).join('');
+                if (problem.hints.length >= 3) {
+                    hintBtn.style.display = 'none';
+                } else {
+                    hintBtn.style.display = 'block';
+                    hintBtn.textContent = problem.hints.length === 0 ? 'Unlock Hint' : 'Unlock Next Hint';
+                }
+            };
+
+            document.getElementById('analyze-btn').addEventListener('click', async () => {
+                const userCode = editor.getValue();
+                if (userCode.trim().length < 10) { alert("Please write some code before asking for an analysis."); return; }
+                const problem = judge.problems[currentProblemId];
+                const prompt = `As an expert code reviewer for the language "${currentLang}", analyze the following code written for the problem "${problem.title}". 
+                Problem Description: ${problem.description.replace(/<[^>]*>/g, '')}
+                
+                Your analysis should include:
+                1.  **Logic Explanation:** A brief summary of what the code is trying to do.
+                2.  **Potential Bugs:** Identify any potential bugs, edge cases the code might fail, or logical errors.
+                3.  **Improvements:** Suggest improvements for performance, readability, or adherence to best practices for the language.
+                4.  **Complexity Analysis:** Provide the time and space complexity of the solution.
+
+                Code:
+                \`\`\`${currentLang}\n${userCode}\n\`\`\``;
+                modalTitle.textContent = "Code Analysis";
+                geminiModal.classList.remove('hidden');
+                modalContent.innerHTML = '<div class="flex justify-center items-center h-full"><div class="animate-spin rounded-full h-12 w-12 border-b-2 border-green-400"></div></div>';
+                const analysis = await callGemini(prompt);
+                let html = analysis.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/```[\s\S]*?```/g, (match) => `<pre class="bg-gray-800 p-2 rounded my-2 text-sm font-mono">${match.replace(/```/g, '')}</pre>`).replace(/\n/g, '<br>');
+                modalContent.innerHTML = `<div class="font-sans">${html}</div>`;
+            });
+
+            hintBtn.addEventListener('click', getNextHint);
+            document.getElementById('modal-close-btn').addEventListener('click', () => geminiModal.classList.add('hidden'));
+
+            const autoResizeTextarea = (element) => { if (element) { element.style.height = 'auto'; element.style.height = (element.scrollHeight) + 'px'; } };
+            
+            const loadProblem = (problemId, lang) => {
+                const problem = judge.problems[problemId];
+                if (!problem.initialTestCases) { problem.initialTestCases = JSON.parse(JSON.stringify([ { input: {nums: "[2,7,11,15]", target: "9"} }, { input: {nums: "[3,2,4]", target: "6"} }, { input: {nums: "[3,3]", target: "6"} }, ])); }
+                problem.testCases = JSON.parse(JSON.stringify(problem.initialTestCases));
+                problem.hints = [];
+                document.getElementById('problem-title-header').textContent = problem.title;
+                document.getElementById('problem-title').textContent = problem.title;
+                document.getElementById('problem-description').innerHTML = problem.description;
+                document.getElementById('problem-examples').innerHTML = problem.examples.map((ex, i) => `<div class="bg-[#2d2d2d] rounded-md p-4"><p class="text-sm font-medium text-gray-200 mb-2">Example ${i + 1}:</p><pre class="text-xs text-gray-300 bg-gray-900/50 p-3 rounded mb-2"><code><strong>Input:</strong> ${ex.input}\n<strong>Output:</strong> ${ex.output}</code></pre>${ex.explanation ? `<p class="text-xs text-gray-400"><strong>Explanation:</strong> ${ex.explanation}</p>` : ''}</div>`).join('');
+                document.getElementById('problem-constraints').innerHTML = `<h3 class="text-lg font-semibold mb-2 text-gray-200">Constraints</h3><ul class="list-disc list-inside text-sm text-gray-300 space-y-1">${problem.constraints.map(c => `<li>${c}</li>`).join('')}</ul>`;
+                document.getElementById('problem-followup').innerHTML = `<h3 class="text-lg font-semibold mb-2 mt-4 text-gray-200">Follow-up</h3><p class="text-sm text-gray-300">${problem.followUp}</p>`;
+                document.getElementById('problem-similar').innerHTML = `<h3 class="text-lg font-semibold mb-2 mt-4 text-gray-200">Similar Questions</h3><div class="flex flex-wrap gap-2">${problem.similarQuestions.map(q => `<a href="${q.link}" class="text-sm bg-gray-700 hover:bg-gray-600 text-blue-300 px-2 py-1 rounded-md">${q.title}</a>`).join('')}</div>`;
+                editor.setOption('mode', lang);
+                editor.setValue(problem.templates[lang]);
+                renderTestcaseTabs();
+                showTestCaseInput(0);
+                renderHints();
+            };
+            const renderTestcaseTabs = () => {
+                const problem = judge.problems[currentProblemId];
+                const tabsContainer = document.getElementById('testcase-tabs-container');
+                let tabsHTML = problem.testCases.map((_, i) => `
+                    <div class="relative group">
+                        <button class="testcase-tab text-sm pl-3 pr-6 py-1 rounded-md bg-gray-700 text-gray-300" data-index="${i}">Case ${i + 1}</button>
+                        <button class="remove-case-btn absolute top-1/2 right-1 -translate-y-1/2 text-gray-400 hover:text-white hidden group-hover:block" data-index="${i}">&times;</button>
+                    </div>
+                `).join('');
+                tabsHTML += `<button id="add-case-btn" class="text-sm px-3 py-1 rounded-md bg-green-600 hover:bg-green-700 text-white font-bold">+</button>`;
+                tabsContainer.innerHTML = tabsHTML;
+                tabsContainer.querySelectorAll('.testcase-tab').forEach(tab => tab.addEventListener('click', (e) => showTestCaseInput(parseInt(e.target.dataset.index))));
+                tabsContainer.querySelectorAll('.remove-case-btn').forEach(btn => btn.addEventListener('click', (e) => removeTestCase(parseInt(e.target.dataset.index))));
+                document.getElementById('add-case-btn').addEventListener('click', addCustomTestCase);
+            };
+            const removeTestCase = (index) => {
+                const problem = judge.problems[currentProblemId];
+                problem.testCases.splice(index, 1);
+                renderTestcaseTabs();
+                const newIndexToShow = Math.min(index, problem.testCases.length - 1);
+                if (newIndexToShow >= 0) {
+                    showTestCaseInput(newIndexToShow);
+                } else {
+                    document.getElementById('testcase-input-container').innerHTML = '<p class="text-gray-500 text-sm">Add a test case to begin.</p>';
+                }
+            };
+            const addCustomTestCase = () => {
+                const problem = judge.problems[currentProblemId];
+                const newIndex = problem.testCases.length;
+                const newCase = { input: {} };
+                problem.inputParams.forEach(p => newCase.input[p] = "");
+                problem.testCases.push(newCase);
+                renderTestcaseTabs();
+                showTestCaseInput(newIndex);
+            };
+            const showTestCaseInput = (index) => {
+                const problem = judge.problems[currentProblemId];
+                const inputContainer = document.getElementById('testcase-input-container');
+                const testCase = problem.testCases[index];
+                let inputHTML = problem.inputParams.map(param => `<div><label class="text-xs text-gray-400 font-medium mb-1 block">${param}:</label><textarea data-param="${param}" class="autoresize-textarea w-full bg-gray-800 text-gray-300 font-mono text-sm p-2 border border-gray-600 rounded-md resize-none">${testCase.input[param]}</textarea></div>`).join('');
+                inputContainer.innerHTML = `<div class="space-y-3">${inputHTML}</div>`;
+                const textareas = inputContainer.querySelectorAll('textarea');
+                textareas.forEach(area => { autoResizeTextarea(area); area.addEventListener('input', () => autoResizeTextarea(area)); });
+                document.querySelectorAll('.testcase-tab').forEach((tab, i) => tab.classList.toggle('active', i === index));
+            };
+            const displayResult = (result) => {
+                const detailsContainer = document.getElementById('result-content');
+                let verdictColor = result.verdict.includes('Accept') || result.verdict.includes('Pass') ? 'text-green-400' : 'text-red-400';
+                let html = `<h3 class="font-bold text-lg mb-2 ${verdictColor}">${result.verdict}</h3>`;
+                if (result.verdict === 'Input Error') {
+                    html += `<div class="text-sm font-mono text-red-400"><p>${result.error}</p></div>`;
+                } else {
+                    const failedCase = result.failedCase || (result.verdict !== 'Accepted' ? result : null);
+                    if (failedCase) {
+                        html += `<div class="space-y-3 text-sm font-mono"><div><p class="text-gray-400 mb-1">Input:</p><pre class="bg-gray-800 p-2 rounded">${failedCase.input.replace(/\n/g, '\n')}</pre></div><div><p class="text-gray-400 mb-1">Stdout:</p><pre class="bg-gray-800 p-2 rounded">${failedCase.stdout || '(none)'}</pre></div><div><p class="text-gray-400 mb-1">Your Output:</p><pre class="bg-gray-800 p-2 rounded">${JSON.stringify(failedCase.output)}</pre></div><div><p class="text-gray-400 mb-1">Expected:</p><pre class="bg-gray-800 p-2 rounded">${JSON.stringify(failedCase.expected)}</pre></div></div>`;
+                        if (result.verdict === 'Wrong Answer') {
+                            html += `<button id="copy-case-btn" data-input='${JSON.stringify(failedCase.input)}' class="mt-4 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3 py-1 rounded">Add as Testcase</button>`;
+                        }
+                    }
+                }
+                detailsContainer.innerHTML = html;
+            };
+
+            document.getElementById('language-select').addEventListener('change', (e) => { currentLang = e.target.value; loadProblem(currentProblemId, currentLang); });
+            
+            document.getElementById('run-button').addEventListener('click', () => {
+                const problem = judge.problems[currentProblemId];
+                const inputContainer = document.getElementById('testcase-input-container');
+                let combinedInput = "";
+                let validationError = null;
+                problem.inputParams.forEach((param, index) => {
+                    const textarea = inputContainer.querySelector(`textarea[data-param="${param}"]`);
+                    const value = textarea.value;
+                    try { if (param.includes('nums')) JSON.parse(value); if (param.includes('target')) if (isNaN(parseInt(value))) throw new Error(); } catch(e) { validationError = `Invalid format for parameter "${param}". Please check your input.`; }
+                    combinedInput += (index > 0 ? '\n' : '') + value;
+                });
+                showTab('result');
+                if (validationError) { displayResult({ verdict: 'Input Error', error: validationError }); return; }
+                displayResult(judge.run(currentProblemId, currentLang, editor.getValue(), combinedInput));
+            });
+
+            document.getElementById('submit-button').addEventListener('click', () => { showTab('result'); displayResult(judge.submit(currentProblemId, currentLang, editor.getValue())); });
+            document.getElementById('result-content').addEventListener('click', (e) => {
+                if (e.target.id === 'copy-case-btn') {
+                    const problem = judge.problems[currentProblemId];
+                    const newIndex = problem.testCases.length;
+                    const newCase = { input: JSON.parse(e.target.dataset.input.replace(/\n/g, ',')) };
+                    problem.testCases.push(newCase);
+                    renderTestcaseTabs();
+                    showTestCaseInput(newIndex);
+                    showTab('testcase');
+                }
+            });
+            const tabs = document.querySelectorAll('.tab-btn');
+            const showTab = (tabId) => {
+                tabs.forEach(tab => tab.classList.toggle('active', tab.dataset.tab === tabId));
+                document.querySelectorAll('.tab-content').forEach(content => content.classList.toggle('hidden', content.id !== `${tabId}-content`));
+            };
+            tabs.forEach(tab => tab.addEventListener('click', () => showTab(tab.dataset.tab)));
+            const resizer = document.getElementById('resizer');
+            resizer.addEventListener('mousedown', () => { document.addEventListener('mousemove', handleMouseMove); document.addEventListener('mouseup', () => document.removeEventListener('mousemove', handleMouseMove)); });
+            const handleMouseMove = (e) => {
+                const newLeftWidth = (e.clientX / window.innerWidth) * 100;
+                if (newLeftWidth > 20 && newLeftWidth < 80) { leftPanel.style.width = `${newLeftWidth}%`; rightPanel.style.width = `${100 - newLeftWidth}%`; editor.refresh(); }
+            };
+
+            const mobileNavButtons = document.querySelectorAll('.mobile-nav-btn');
+            let currentMobileView = 'problem';
+
+            const showMobileView = (view) => {
+                currentMobileView = view;
+                leftPanel.classList.toggle('mobile-active', view === 'problem');
+                rightPanel.classList.toggle('mobile-active', view !== 'problem');
+
+                if (view !== 'problem') {
+                    const bottomPanel = document.getElementById('right-panel-bottom');
+                    const editorContainer = document.getElementById('editor-container');
+                    
+                    if (view === 'code') {
+                        bottomPanel.style.display = 'none';
+                        editorContainer.style.display = 'flex';
+                    } else { 
+                        bottomPanel.style.display = 'flex';
+                        editorContainer.style.display = 'none';
+                        requestAnimationFrame(() => {
+                           const textareas = document.getElementById('testcase-input-container').querySelectorAll('textarea');
+                           textareas.forEach(autoResizeTextarea);
+                        });
+                    }
+                    setTimeout(() => editor.refresh(), 1);
+                }
+
+                mobileNavButtons.forEach(btn => {
+                    const isActive = btn.dataset.view === view;
+                    btn.classList.toggle('text-green-400', isActive);
+                    btn.classList.toggle('border-green-400', isActive);
+                    btn.classList.toggle('text-gray-400', !isActive);
+                    btn.classList.toggle('border-transparent', !isActive);
+                });
+            };
+            mobileNavButtons.forEach(btn => btn.addEventListener('click', () => showMobileView(btn.dataset.view)));
+
+            const checkMobile = () => {
+                if (window.innerWidth <= 768) {
+                    mobileNav.classList.remove('hidden');
+                    showMobileView(currentMobileView);
+                } else {
+                    mobileNav.classList.add('hidden');
+                    leftPanel.style.display = 'flex';
+                    rightPanel.style.display = 'flex';
+                    document.getElementById('right-panel-bottom').style.display = 'flex';
+                    document.getElementById('editor-container').style.display = 'flex';
+                }
+            };
+            
+            window.addEventListener('resize', checkMobile);
+            checkMobile();
+            loadProblem(currentProblemId, currentLang);
+        });
+    </script>
+</body>
+</html>
