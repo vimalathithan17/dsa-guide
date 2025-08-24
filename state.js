@@ -8,12 +8,15 @@ export const state = {
   activeDifficulty: new Set(),
   activePriority: new Set(),
   activeTags: new Set(),
+  activeMcqTypes: new Set(), // MCQ / MSQ filters when in mcq section
   activeTopicHint: "All",
   currentSort: "default",
   showCompleted: true,
   isDarkMode: false,
   completedProblems: new Set(),
   reviewLaterProblems: new Set(),
+  // MCQ specific: confidence map (problemId -> 'Low' | 'Medium' | 'High')
+  mcqConfidence: {},
   // persisted UI-state
   openSections: new Set(), // names of sections that are expanded
   // map of sectionName -> Set of open supercategories within that section
@@ -30,6 +33,7 @@ export function savePrefsToLocalStorage() {
   try {
     localStorage.setItem("dsaGuideProgress", JSON.stringify(Array.from(state.completedProblems)));
     localStorage.setItem("dsaGuideReviewLater", JSON.stringify(Array.from(state.reviewLaterProblems)));
+  localStorage.setItem("dsaGuideMcqConfidence", JSON.stringify(state.mcqConfidence || {}));
     localStorage.setItem("dsaGuideShowCompleted", state.showCompleted);
     localStorage.setItem("dsaGuideDarkMode", state.isDarkMode);
     localStorage.setItem("dsaGuideSort", state.currentSort);
@@ -53,6 +57,7 @@ export function savePrefsToLocalStorage() {
       activeSupercategories: Array.from(state.activeSupercategories),
       activeSubcategories: Array.from(state.activeSubcategories),
       activeTopicHint: state.activeTopicHint,
+  activeMcqTypes: Array.from(state.activeMcqTypes),
       // include persisted open/collapse info
       openSections: Array.from(state.openSections || []),
       openSupercategories: Object.keys(state.openSupercategories || {}).reduce((acc, k) => {
@@ -73,6 +78,10 @@ export function loadPrefsFromLocalStorage() {
     if (savedProgress) state.completedProblems = new Set(JSON.parse(savedProgress));
     const savedReviewLater = localStorage.getItem("dsaGuideReviewLater");
     if (savedReviewLater) state.reviewLaterProblems = new Set(JSON.parse(savedReviewLater));
+    const savedMcqConf = localStorage.getItem("dsaGuideMcqConfidence");
+    if (savedMcqConf) {
+      try { state.mcqConfidence = JSON.parse(savedMcqConf) || {}; } catch { state.mcqConfidence = {}; }
+    }
 
     const savedShowCompleted = localStorage.getItem("dsaGuideShowCompleted");
     state.showCompleted = savedShowCompleted !== "false";
@@ -93,6 +102,7 @@ export function loadPrefsFromLocalStorage() {
       if (Array.isArray(nav.activeSupercategories)) state.activeSupercategories = new Set(nav.activeSupercategories);
       if (Array.isArray(nav.activeSubcategories)) state.activeSubcategories = new Set(nav.activeSubcategories);
       if (nav.activeTopicHint) state.activeTopicHint = nav.activeTopicHint;
+  if (Array.isArray(nav.activeMcqTypes)) state.activeMcqTypes = new Set(nav.activeMcqTypes);
       // restore openSections/openSupercategories
       if (Array.isArray(nav.openSections)) state.openSections = new Set(nav.openSections);
       if (nav.openSupercategories && typeof nav.openSupercategories === 'object') {

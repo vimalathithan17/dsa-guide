@@ -15,6 +15,7 @@ export function createProcessedProblem(prob, index) {
     similarQuestions: prob.similarQuestions,
     hints: prob.hints || [],
     solutions: prob.solutions || [],
+  mcqMeta: prob.mcqMeta || null,
   };
 }
 

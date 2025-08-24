@@ -28,6 +28,8 @@ import { plCursorData } from "./data/plCursorData.js";
 import { nosqlDocData } from "./data/nosqlDocData.js";
 import { nosqlKeyValData } from "./data/nosqlKeyValData.js";
 import { nosqlGraphData } from "./data/nosqlGraphData.js";
+import { rawMcqData } from "./data/mcqData.js";
+import { mapMcqQuestion } from "./mapMcqQuestion.js";
 
 import { processRawData } from "./data.js";
 import { state, loadPreferences, savePreferences } from "./state.js";
@@ -66,6 +68,15 @@ const rawData = [
   nosqlDocData,
   nosqlKeyValData,
   nosqlGraphData,
+  // MCQ section appended (treated as independent section 'mcq') after transformation
+  ...rawMcqData.map(section => ({
+    ...section,
+    subcategories: (section.subcategories || []).map(sc => ({
+      ...sc,
+      problems: sc.problems.map(mapMcqQuestion)
+    })),
+    problems: (section.problems || []).map(mapMcqQuestion)
+  })),
 ];
 
 const dsaData = processRawData(rawData);
@@ -192,6 +203,18 @@ function switchView(viewName, context = {}) {
       ?.classList.add("active");
     UI.DOM.headerActions.classList.remove("hidden");
     UI.populateFilterButtons();
+    // Hide priority sort choices for mcq section
+    if (UI.DOM.sortSelect) {
+      Array.from(UI.DOM.sortSelect.options).forEach(opt => {
+        if (/(priority-asc|priority-desc)/.test(opt.value)) {
+          opt.style.display = (state.currentSection === 'mcq') ? 'none' : '';
+        }
+      });
+      if (state.currentSection === 'mcq' && /priority-/.test(state.currentSort)) {
+        state.currentSort = 'default';
+        UI.DOM.sortSelect.value = 'default';
+      }
+    }
     UI.render();
     savePreferences();
   } else if (viewName === "problems" && context.category) {
@@ -221,6 +244,17 @@ function switchView(viewName, context = {}) {
     }
     UI.DOM.headerActions.classList.remove("hidden");
     UI.populateFilterButtons();
+    if (UI.DOM.sortSelect) {
+      Array.from(UI.DOM.sortSelect.options).forEach(opt => {
+        if (/(priority-asc|priority-desc)/.test(opt.value)) {
+          opt.style.display = (state.currentSection === 'mcq') ? 'none' : '';
+        }
+      });
+      if (state.currentSection === 'mcq' && /priority-/.test(state.currentSort)) {
+        state.currentSort = 'default';
+        UI.DOM.sortSelect.value = 'default';
+      }
+    }
     UI.render();
     savePreferences();
   } else if (viewName === "supercategory") {
@@ -237,6 +271,15 @@ function switchView(viewName, context = {}) {
     UI.DOM.categoryFiltersContainer.style.display = "block";
     UI.DOM.headerActions.classList.remove("hidden");
     UI.populateFilterButtons();
+    if (UI.DOM.sortSelect) {
+      Array.from(UI.DOM.sortSelect.options).forEach(opt => {
+        if (/(priority-asc|priority-desc)/.test(opt.value)) opt.style.display = (state.currentSection === 'mcq') ? 'none' : '';
+      });
+      if (state.currentSection === 'mcq' && /priority-/.test(state.currentSort)) {
+        state.currentSort = 'default';
+        UI.DOM.sortSelect.value = 'default';
+      }
+    }
     UI.render();
     savePreferences();
   } else if (viewName === "review") {
@@ -248,6 +291,15 @@ function switchView(viewName, context = {}) {
     document.getElementById("review-list-btn-sidebar")?.classList.add("active");
     UI.DOM.headerActions.classList.remove("hidden");
     UI.populateFilterButtons();
+    if (UI.DOM.sortSelect) {
+      Array.from(UI.DOM.sortSelect.options).forEach(opt => {
+        if (/(priority-asc|priority-desc)/.test(opt.value)) opt.style.display = (state.currentSection === 'mcq') ? 'none' : '';
+      });
+      if (state.currentSection === 'mcq' && /priority-/.test(state.currentSort)) {
+        state.currentSort = 'default';
+        UI.DOM.sortSelect.value = 'default';
+      }
+    }
     UI.render();
     savePreferences();
   }

@@ -21,10 +21,12 @@ export function render() {
     const priorityMatch = state.activePriority.size === 0 || state.activePriority.has(problem.prepPriority);
     const hintMatch = state.activeTopicHint === "All" || (problem.topicHints || "").split(" / ").map((h) => h.trim()).includes(state.activeTopicHint);
     const tagMatch = state.activeTags.size === 0 || Array.from(state.activeTags).every((tag) => (problem.tags || []).includes(tag));
+    const mcqTypeMatch = !(problem.mcqMeta && state.currentSection === 'mcq' && state.activeMcqTypes && state.activeMcqTypes.size > 0)
+      || (problem.mcqMeta && state.activeMcqTypes.has(problem.mcqMeta.type));
     const reviewMatch = state.currentView !== "review" || state.reviewLaterProblems.has(problemId);
     const subcatMatch = state.activeSubcategories.size === 0 || !subcatName || state.activeSubcategories.has(subcatName);
 
-    return titleMatch && difficultyMatch && priorityMatch && hintMatch && tagMatch && reviewMatch && subcatMatch;
+  return titleMatch && difficultyMatch && priorityMatch && hintMatch && tagMatch && mcqTypeMatch && reviewMatch && subcatMatch;
   };
 
   dsaData.forEach((section) => {

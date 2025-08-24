@@ -1,8 +1,10 @@
 /* global Prism */
 // ui_cards.js - createProblemCard and related card helpers
 import { state, getProblemId } from "./state.js";
+import { getTagColor } from "./tagColors.js";
 
 export function createProblemCard(problem) {
+  if (problem.mcqMeta) return createMcqCard(problem);
   const problemId = getProblemId(problem);
   const isCompleted = state.completedProblems.has(problemId);
   const isForReview = state.reviewLaterProblems.has(problemId);
@@ -17,6 +19,8 @@ export function createProblemCard(problem) {
 
   const header = document.createElement("div");
   header.className = "p-4 flex justify-between items-center";
+  const tagsHtml = problem.tags.map(tag => `<span class="px-2 py-0.5 rounded-full text-xs font-medium ${getTagColor(tag)} tag-badge">${tag}</span>`).join("");
+
   header.innerHTML = `
     <div class="flex items-center gap-3 flex-grow">
       <input type="checkbox" class="progress-checkbox flex-shrink-0" data-problem-id="${problemId}" ${isCompleted ? "checked" : ""}>
@@ -25,7 +29,7 @@ export function createProblemCard(problem) {
         <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-500 mt-1">
           <span class="${difficultyColors[problem.difficulty]} font-medium">${problem.difficulty}</span>
           <span class="px-2 py-0.5 rounded-full text-xs font-medium ${priorityColors[priorityKey]}">${problem.prepPriority}</span>
-          ${problem.tags.map((tag) => `<span class="px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 tag-badge">${tag}</span>`).join("")}
+          ${tagsHtml}
         </div>
       </div>
     </div>
@@ -179,6 +183,159 @@ export function createProblemCard(problem) {
         });
       });
     }
+  }, 0);
+
+  card.appendChild(header);
+  card.appendChild(contentWrapper);
+  return card;
+}
+
+// MCQ / MSQ card rendering preserving original MCQ styling requirements
+function createMcqCard(problem) {
+  const problemId = getProblemId(problem);
+  const meta = problem.mcqMeta;
+  const isCompleted = state.completedProblems.has(problemId);
+  const isForReview = state.reviewLaterProblems.has(problemId);
+  const savedConfidence = state.mcqConfidence[problemId];
+
+  const card = document.createElement('div');
+  card.className = `card bg-white rounded-lg shadow-sm border border-slate-200 overflow-hidden transition-all ${isCompleted ? 'completed' : ''}`;
+  card.dataset.problemId = problemId;
+
+  const difficultyColors = { Easy: 'text-green-600', Medium: 'text-yellow-600', Hard: 'text-red-600' };
+  const typeColors = { MCQ: 'bg-blue-100 text-blue-800', MSQ: 'bg-purple-100 text-purple-800' };
+  const tagsHTML = (problem.tags || []).map(tag => `<span class="px-2 py-0.5 rounded-full text-xs font-medium ${getTagColor(tag)}">${tag}</span>`).join('');
+
+  const header = document.createElement('div');
+  header.className = 'p-4 flex justify-between items-start gap-4';
+  header.innerHTML = `
+    <div class="flex items-start gap-3 flex-grow">
+      <input type="checkbox" class="progress-checkbox flex-shrink-0 mt-1" data-problem-id="${problemId}" ${isCompleted ? 'checked' : ''}>
+      <div class="flex-grow cursor-pointer card-toggler">
+        <p class="font-semibold text-slate-800 problem-title">${problem.title}</p>
+        <div class="flex items-center gap-2 text-sm text-slate-500 mt-2 flex-wrap">
+          <span class="${difficultyColors[problem.difficulty] || ''} font-medium">${problem.difficulty}</span>
+          <span class="px-2 py-0.5 rounded-full text-xs font-medium ${typeColors[meta.type] || ''}">${meta.type}</span>
+          ${tagsHTML}
+        </div>
+      </div>
+    </div>
+    <div class="flex items-center gap-4">
+      <i class="${isForReview ? 'fas text-teal-500' : 'far text-slate-500'} fa-bookmark cursor-pointer review-later-btn text-lg"></i>
+      <svg class="w-5 h-5 text-slate-500 transition-transform flex-shrink-0 cursor-pointer card-toggler" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+    </div>`;
+
+  const optionsHTML = meta.options.map((opt, idx) => {
+    return `<div class="flex items-center">
+        <input id="${problemId}-opt-${idx}" type="${meta.type === 'MCQ' ? 'radio' : 'checkbox'}" name="${problemId}" value="${opt}" class="h-4 w-4 text-teal-600 border-gray-300 bg-transparent focus:ring-teal-500">
+        <label for="${problemId}-opt-${idx}" class="ml-3 block text-sm font-medium text-slate-700 option-label">${opt}</label>
+      </div>`;
+  }).join('');
+
+  const contentWrapper = document.createElement('div');
+  contentWrapper.className = 'card-content-wrapper';
+  contentWrapper.innerHTML = `
+    <div class="card-content px-4 pb-4 border-t border-slate-200 pt-4 ml-10">
+      <div class="border-b border-slate-200 mb-4">
+        <div class="tabs-container">
+          <nav class="-mb-px flex text-sm" aria-label="Tabs">
+            <button class="tab-btn active font-medium whitespace-nowrap py-3 px-4" data-tab="details">Details</button>
+            ${problem.hints && problem.hints.length ? '<button class="tab-btn font-medium whitespace-nowrap py-3 px-4 text-slate-500 hover:text-slate-700" data-tab="hints">Hints</button>' : ''}
+            ${meta.keyConcept ? '<button class="tab-btn font-medium whitespace-nowrap py-3 px-4 text-slate-500 hover:text-slate-700" data-tab="concept">Key Concept</button>' : ''}
+            ${(meta.solutionSteps && meta.solutionSteps.length) ? '<button class="tab-btn font-medium whitespace-nowrap py-3 px-4 text-slate-500 hover:text-slate-700" data-tab="solution">Solution</button>' : ''}
+          </nav>
+        </div>
+      </div>
+      <div class="tab-content text-sm text-slate-700 space-y-4" data-tab-content="details">
+        <div class="space-y-3 options-container">${optionsHTML}</div>
+        <div class="confidence-container pt-2 mt-2 border-t border-slate-200">
+          <p class="font-semibold text-sm mb-2 text-slate-600">How confident are you?</p>
+          <div class="flex gap-2">
+            <button data-level="Low" class="confidence-btn flex-1 text-xs font-semibold py-2 px-3 rounded-md transition bg-red-100 text-red-700 hover:bg-red-200 ${savedConfidence === 'Low' ? 'ring-2 ring-red-400' : ''}">Low</button>
+            <button data-level="Medium" class="confidence-btn flex-1 text-xs font-semibold py-2 px-3 rounded-md transition bg-yellow-100 text-yellow-700 hover:bg-yellow-200 ${savedConfidence === 'Medium' ? 'ring-2 ring-yellow-400' : ''}">Medium</button>
+            <button data-level="High" class="confidence-btn flex-1 text-xs font-semibold py-2 px-3 rounded-md transition bg-green-100 text-green-700 hover:bg-green-200 ${savedConfidence === 'High' ? 'ring-2 ring-green-400' : ''}">High</button>
+          </div>
+        </div>
+        <div class="mt-4 flex gap-4">
+          <button class="check-answer-btn bg-teal-500 text-white font-semibold py-2 px-4 rounded-md hover:bg-teal-600 transition text-sm">Check Answer</button>
+          <button class="clear-selection-btn bg-slate-200 text-slate-800 font-semibold py-2 px-4 rounded-md hover:bg-slate-300 transition text-sm">Clear</button>
+        </div>
+        <div class="feedback-container mt-4 p-4 rounded-md hidden border border-transparent">
+          <div class="flex items-center gap-3">
+             <span class="feedback-icon flex items-center justify-center w-6 h-6"></span>
+             <p class="font-semibold text-lg feedback-title"></p>
+          </div>
+          <p class="mt-2 text-slate-600 text-sm leading-relaxed">${meta.explanation || ''}</p>
+        </div>
+      </div>
+      ${problem.hints && problem.hints.length ? `<div class="tab-content hidden" data-tab-content="hints"><ul class="list-disc list-inside space-y-2">${problem.hints.map(h => `<li>${h}</li>`).join('')}</ul></div>` : ''}
+      ${meta.keyConcept ? `<div class="tab-content hidden" data-tab-content="concept"><h4 class="font-semibold mb-2">${meta.keyConcept.title}</h4><p>${meta.keyConcept.text}</p></div>` : ''}
+      ${(meta.solutionSteps && meta.solutionSteps.length) ? `<div class="tab-content hidden" data-tab-content="solution"><ol class="list-decimal list-inside space-y-2">${meta.solutionSteps.map(s => `<li>${s}</li>`).join('')}</ol></div>` : ''}
+    </div>`;
+
+  // Tab logic & check answer logic
+  setTimeout(() => {
+    const tabBtns = contentWrapper.querySelectorAll('.tab-btn');
+    const tabContents = contentWrapper.querySelectorAll('[data-tab-content]');
+    tabBtns.forEach(btn => btn.addEventListener('click', () => {
+      tabBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const tab = btn.dataset.tab;
+      tabContents.forEach(c => c.classList.toggle('hidden', c.dataset.tabContent !== tab));
+    }));
+
+    const checkBtn = contentWrapper.querySelector('.check-answer-btn');
+    const clearBtn = contentWrapper.querySelector('.clear-selection-btn');
+    const feedback = contentWrapper.querySelector('.feedback-container');
+    const feedbackTitle = feedback?.querySelector('.feedback-title');
+    const feedbackIcon = feedback?.querySelector('.feedback-icon');
+    const optionsContainer = contentWrapper.querySelector('.options-container');
+  const confidenceBtns = contentWrapper.querySelectorAll('.confidence-btn');
+
+    checkBtn?.addEventListener('click', () => {
+      const selected = Array.from(optionsContainer.querySelectorAll('input:checked')).map(i => i.value);
+      const correct = meta.correctAnswer;
+      const isCorrect = selected.length === correct.length && selected.every(a => correct.includes(a));
+      optionsContainer.querySelectorAll('input').forEach(input => {
+        const label = input.nextElementSibling;
+        label.classList.remove('text-green-500','text-red-500','font-semibold');
+        if (correct.includes(input.value)) {
+          label.classList.add('text-green-500','font-semibold');
+        } else if (input.checked) {
+          label.classList.add('text-red-500');
+        }
+      });
+      if (feedback) {
+        feedback.classList.remove('hidden','bg-green-50','bg-red-50','border-green-300','border-red-300');
+        if (isCorrect) {
+          feedbackTitle.textContent = 'Correct!';
+          feedbackIcon.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+          feedback.classList.add('bg-green-50','border-green-300');
+        } else {
+          feedbackTitle.textContent = 'Not quite...';
+          feedbackIcon.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>';
+          feedback.classList.add('bg-red-50','border-red-300');
+        }
+      }
+    });
+
+    clearBtn?.addEventListener('click', () => {
+      optionsContainer.querySelectorAll('input').forEach(i => { i.checked = false; });
+      optionsContainer.querySelectorAll('.option-label').forEach(l => l.classList.remove('text-green-500','text-red-500','font-semibold'));
+    });
+
+    confidenceBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const level = btn.dataset.level;
+        state.mcqConfidence[problemId] = level;
+        // visual state
+        confidenceBtns.forEach(b => b.classList.remove('ring-2','ring-red-400','ring-yellow-400','ring-green-400'));
+        if (level === 'Low') btn.classList.add('ring-2','ring-red-400');
+        if (level === 'Medium') btn.classList.add('ring-2','ring-yellow-400');
+        if (level === 'High') btn.classList.add('ring-2','ring-green-400');
+        try { localStorage.setItem('dsaGuideMcqConfidence', JSON.stringify(state.mcqConfidence)); } catch {}
+      });
+    });
   }, 0);
 
   card.appendChild(header);

@@ -57,7 +57,9 @@ export function populateFilterButtons() {
 
   const difficultyFiltersContainer = document.querySelector("#difficulty-filters div");
   const priorityFiltersContainer = document.querySelector("#priority-filters div");
+  const priorityWrapper = document.getElementById('priority-filters');
   const tagsFiltersContainer = document.querySelector("#tags-filters div");
+  const mcqTypeFiltersContainer = document.querySelector('#mcqtype-filters div');
   const topicHintFilter = document.getElementById("topic-hint-filter");
 
   // Difficulty
@@ -68,13 +70,38 @@ export function populateFilterButtons() {
     difficultyFiltersContainer.appendChild(button);
   });
 
-  // Priority
-  priorityFiltersContainer.innerHTML = "";
-  ["Core Concept", "Common Pattern", "Advanced Topic"].forEach((text) => {
-    const isActive = state.activePriority.has(text);
-    const button = createFilterButton(text, "priority", isActive);
-    priorityFiltersContainer.appendChild(button);
-  });
+  // Priority (suppress in mcq section)
+  if (state.currentSection === 'mcq') {
+    if (priorityWrapper) priorityWrapper.style.display = 'none';
+    state.activePriority.clear();
+    priorityFiltersContainer.innerHTML = '';
+  } else {
+    if (priorityWrapper) priorityWrapper.style.display = 'block';
+    priorityFiltersContainer.innerHTML = "";
+    ["Core Concept", "Common Pattern", "Advanced Topic"].forEach((text) => {
+      const isActive = state.activePriority.has(text);
+      const button = createFilterButton(text, "priority", isActive);
+      priorityFiltersContainer.appendChild(button);
+    });
+  }
+
+  // MCQ Type (only show if current section is mcq and we have such problems)
+  if (mcqTypeFiltersContainer) {
+    mcqTypeFiltersContainer.innerHTML = "";
+    if (state.currentSection === 'mcq') {
+      const typesPresent = new Set();
+      sectionFiltered.forEach(sec => {
+        const collect = (p) => { if (p.mcqMeta && p.mcqMeta.type) typesPresent.add(p.mcqMeta.type); };
+        (sec.problems||[]).forEach(collect);
+        (sec.subcategories||[]).forEach(sub => sub.problems.forEach(collect));
+      });
+      Array.from(typesPresent).sort().forEach(t => {
+        const isActive = state.activeMcqTypes && state.activeMcqTypes.has && state.activeMcqTypes.has(t);
+        const btn = createFilterButton(t, 'mcqtype', isActive);
+        mcqTypeFiltersContainer.appendChild(btn);
+      });
+    }
+  }
 
   // Determine relevantProblems for tags/topic hints
   let relevantProblems = [];

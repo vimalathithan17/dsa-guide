@@ -93,6 +93,9 @@ export function renderActiveFilters() {
   state.activePriority.forEach((p) => DOM.activeFiltersDisplay.appendChild(createActiveFilterTag("priority", p)));
   if (state.activeTopicHint !== "All") DOM.activeFiltersDisplay.appendChild(createActiveFilterTag("topic", state.activeTopicHint));
   state.activeTags.forEach((t) => DOM.activeFiltersDisplay.appendChild(createActiveFilterTag("tags", t)));
+  if (state.activeMcqTypes && state.activeMcqTypes.size > 0) {
+    state.activeMcqTypes.forEach((t) => DOM.activeFiltersDisplay.appendChild(createActiveFilterTag('mcqtype', t)));
+  }
 }
 
 export function sortProblems(problems) {

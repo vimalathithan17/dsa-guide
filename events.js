@@ -227,6 +227,10 @@ export function initializeEventListeners() {
        case "tags":
          filterSet = state.activeTags;
          break;
+      case "mcqtype":
+        if (!state.activeMcqTypes) state.activeMcqTypes = new Set();
+        filterSet = state.activeMcqTypes;
+        break;
        default:
          return;
      }
@@ -239,6 +243,7 @@ export function initializeEventListeners() {
        state.activeSubcategories.clear();
      }
      if (group === "category") state.activeSubcategories.clear();
+  if (group === 'mcqtype' && state.currentSection !== 'mcq') return; // safety
 
      UI.populateFilterButtons();
      UI.renderActiveFilters();
@@ -288,6 +293,7 @@ export function initializeEventListeners() {
      if (group === "priority") state.activePriority.delete(filter);
      if (group === "topic") state.activeTopicHint = "All";
      if (group === "tags") state.activeTags.delete(filter);
+  if (group === 'mcqtype') state.activeMcqTypes.delete(filter);
 
      UI.populateFilterButtons();
      UI.renderActiveFilters();
@@ -407,6 +413,7 @@ export function initializeEventListeners() {
      state.activeDifficulty.clear();
      state.activePriority.clear();
      state.activeTags.clear();
+  if (state.activeMcqTypes) state.activeMcqTypes.clear();
      state.activeTopicHint = "All";
      UI.DOM.searchInput.value = "";
      UI.populateFilterButtons();
