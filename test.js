@@ -47,14 +47,19 @@ function buildTestQuestionCard(problem) {
       header.appendChild(rightBox);
     }
     header.style.cursor = 'pointer';
+    header.setAttribute('role','button');
+    header.setAttribute('aria-expanded','false');
     // direct header toggle handler (isolated from global listeners) to ensure reliability
     header.addEventListener('click', (e) => {
-      // ignore clicks on interactive inner elements (like radios / labels in MCQ content area)
       if (e.target.closest('input, label, button')) return;
       const isOpen = card.classList.contains('open');
       card.classList.toggle('open', !isOpen);
+      header.setAttribute('aria-expanded', String(!isOpen));
       const icon = card.querySelector('svg.transition-transform');
       if (icon) icon.classList.toggle('rotate-180', !isOpen);
+    });
+    header.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); header.click(); }
     });
   }
   stripCardForTest(card);
@@ -408,11 +413,7 @@ function renderRun() {
   }
 
   // card toggle within test run (only header / arrow region triggers)
-  container.addEventListener('click', (e) => {
-  // prevent interference with direct header handler
-  if (e.target.closest('input, label, button')) return;
-  // do nothing; header-specific listener manages toggling
-  });
+  // removed redundant container toggle listener for performance
 
   submitBtn.onclick = () => submitTest();
   abortBtn.onclick = () => {
@@ -421,7 +422,11 @@ function renderRun() {
   document.getElementById('cancel-abort').onclick = () => document.getElementById('test-abort-modal').classList.add('hidden');
   document.getElementById('confirm-abort').onclick = () => {
     document.getElementById('test-abort-modal').classList.add('hidden');
+    // clear running test data to avoid stale memory
     state.test.status='idle';
+    state.test.questions = [];
+    state.test.answers = {};
+    state.test.results = null;
     navigate('dashboard', {});
   };
 
@@ -441,7 +446,7 @@ function renderRun() {
     } else if (state.test.config.timerEnabled) {
       timerDisplay.textContent = `Elapsed: ${formatTime(state.test.elapsedSec)}`;
     } else {
-      timerDisplay.textContent = '';
+      timerDisplay.textContent = 'Timer Off';
     }
     requestAnimationFrame(tick);
   }
@@ -454,13 +459,14 @@ function renderRun() {
   function submitTest() {
     if (state.test.status !== 'running') return;
     // evaluate
-    const results = { correct:0, total: state.test.questions.length, perSubcat:{}, perDifficulty:{}, incorrectIds: [] };
+  const results = { correct:0, total: state.test.questions.length, perSubcat:{}, perDifficulty:{}, incorrectIds: [], unansweredIds: [], unanswered:0 };
     state.test.questions.forEach(p => {
       const pid = getProblemId(p);
       const ans = state.test.answers[pid];
       const correctSet = p.mcqMeta ? p.mcqMeta.correctAnswer : [];
       const chosen = ans ? ans.selected : [];
       const isCorrect = p.mcqMeta ? (chosen.length===correctSet.length && chosen.every(c => correctSet.includes(c))) : false; // only MCQ/MSQ for now
+      const isAnswered = chosen.length>0;
       const subcatName = p.__subcatName || 'Unknown';
   const categoryName = p.__categoryName || 'Unknown';
       const diff = p.difficulty || 'Unknown';
@@ -472,14 +478,23 @@ function renderRun() {
       results.perDifficulty[diff] = results.perDifficulty[diff] || { correct:0,total:0};
       results.perDifficulty[diff].total +=1;
       results.perDifficulty[diff].correct += isCorrect?1:0;
-      if (isCorrect) results.correct +=1; else if (p.mcqMeta) {
-        results.incorrectIds.push(pid);
+      if (isAnswered) {
+        if (isCorrect) {
+          results.correct +=1;
+        } else if (p.mcqMeta) {
+          results.incorrectIds.push(pid);
+          // add to review list only if actually answered wrong
+          state.reviewLaterProblems.add(pid);
+        }
+      } else {
+        results.unanswered +=1;
+        results.unansweredIds.push(pid);
       }
-      // add to review list if incorrect
-      if (!isCorrect && p.mcqMeta) state.reviewLaterProblems.add(pid);
     });
     state.test.results = results;
     state.test.status = 'submitted';
+  // hide any clear buttons now that test is done
+  container.querySelectorAll('.clear-selection-btn').forEach(btn=>btn.classList.add('hidden'));
     // show review / analysis buttons
     document.getElementById('post-test-actions').classList.remove('hidden');
   submitBtn.classList.add('hidden');
@@ -488,14 +503,20 @@ function renderRun() {
   document.getElementById('test-after-submit-note')?.classList.remove('hidden');
   // final color update to freeze nav
   updateProgress();
+  // removed inline summary banner per user preference
   }
 
   document.getElementById('review-test-btn').onclick = () => {
-    // highlight correct/incorrect answers inside cards
+    if (!state.test.results) return;
     state.test.questions.forEach(p => {
       if (!p.mcqMeta) return;
       const pid = getProblemId(p);
       const card = container.querySelector(`.test-question-card[data-pid='${pid}']`);
+      if (!card) return;
+      // ensure card is open so user sees highlighting
+      card.classList.add('open');
+      const icon = card.querySelector('svg.transition-transform');
+      if (icon) icon.classList.add('rotate-180');
       const correct = p.mcqMeta.correctAnswer;
       card.querySelectorAll('input').forEach(inp => {
         const lab = inp.nextElementSibling;
@@ -508,7 +529,10 @@ function renderRun() {
 
   const endBtn = document.getElementById('end-test-btn');
   if (endBtn) endBtn.onclick = () => {
-    state.test.status='idle';
+  state.test.status='idle';
+  state.test.questions = [];
+  state.test.answers = {};
+  state.test.results = null;
     navigate('dashboard', {});
   };
 
@@ -518,11 +542,16 @@ function renderRun() {
     const r = state.test.results;
     const perSub = Object.entries(r.perSubcat).map(([k,v])=>`<tr><td class='px-2 py-1'>${k}</td><td class='px-2 py-1 text-center'>${v.correct}/${v.total}</td></tr>`).join('');
     const perDiff = Object.entries(r.perDifficulty).map(([k,v])=>`<tr><td class='px-2 py-1'>${k}</td><td class='px-2 py-1 text-center'>${v.correct}/${v.total}</td></tr>`).join('');
+    const answered = r.total - r.unanswered;
+    const overallAcc = ((r.correct/r.total)*100).toFixed(1);
+    const answeredAcc = answered ? ((r.correct/answered)*100).toFixed(1) : '0.0';
     content.innerHTML = `
-      <div class='grid md:grid-cols-3 gap-4 mb-6'>
+      <div class='grid md:grid-cols-5 gap-4 mb-6'>
         <div class='p-4 bg-slate-50 rounded-md border border-slate-200'><p class='text-xs text-slate-500 mb-1'>Score</p><p class='text-2xl font-bold text-teal-600'>${r.correct}/${r.total}</p></div>
-        <div class='p-4 bg-slate-50 rounded-md border border-slate-200'><p class='text-xs text-slate-500 mb-1'>Accuracy</p><p class='text-2xl font-bold text-teal-600'>${((r.correct/r.total)*100).toFixed(1)}%</p></div>
-        <div class='p-4 bg-slate-50 rounded-md border border-slate-200'><p class='text-xs text-slate-500 mb-1'>Time</p><p class='text-2xl font-bold text-teal-600'>${formatTime(state.test.elapsedSec)}</p></div>
+        <div class='p-4 bg-slate-50 rounded-md border border-slate-200'><p class='text-xs text-slate-500 mb-1'>Overall Acc</p><p class='text-2xl font-bold text-teal-600'>${overallAcc}%</p></div>
+        <div class='p-4 bg-slate-50 rounded-md border border-slate-200'><p class='text-xs text-slate-500 mb-1'>Answered Acc</p><p class='text-2xl font-bold text-teal-600'>${answeredAcc}%</p></div>
+        <div class='p-4 bg-slate-50 rounded-md border border-slate-200'><p class='text-xs text-slate-500 mb-1'>Wrong</p><p class='text-2xl font-bold text-rose-600'>${r.incorrectIds.length}</p></div>
+        <div class='p-4 bg-slate-50 rounded-md border border-slate-200'><p class='text-xs text-slate-500 mb-1'>Unanswered</p><p class='text-2xl font-bold text-amber-600'>${r.unanswered}</p></div>
       </div>
       <div class='grid md:grid-cols-2 gap-6'>
         <div>
@@ -545,8 +574,9 @@ function renderRun() {
 
 function deriveImprovement(r) {
   const issues = [];
-  Object.entries(r.perDifficulty).forEach(([d,v])=>{ if (v.correct/v.total < 0.6) issues.push(`Improve ${d} level questions`); });
-  Object.entries(r.perSubcat).forEach(([s,v])=>{ if (v.correct/v.total < 0.6) issues.push(`Focus on subcategory ${s}`); });
+  // only consider answered questions for weakness detection
+  Object.entries(r.perDifficulty).forEach(([d,v])=>{ if (v.correct < v.total && v.correct / v.total < 0.6) issues.push(`Improve ${d} level questions`); });
+  Object.entries(r.perSubcat).forEach(([s,v])=>{ if (v.correct < v.total && v.correct / v.total < 0.6) issues.push(`Focus on subcategory ${s}`); });
   if (!issues.length) issues.push('Great balance across selected areas. Consider increasing difficulty.');
   return issues;
 }

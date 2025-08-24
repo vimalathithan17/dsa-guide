@@ -189,25 +189,28 @@ function switchView(viewName, context = {}) {
     }
     UI.DOM.dashboardView.classList.add('hidden');
     UI.DOM.problemsView.classList.remove('hidden');
-  // hide existing problem list & toolbar to prevent mixed content
-  document.getElementById('problem-sections')?.classList.add('hidden');
-  document.getElementById('problems-toolbar')?.classList.add('hidden');
+    // hide existing problem list & toolbar to prevent mixed content
+    document.getElementById('problem-sections')?.classList.add('hidden');
+    document.getElementById('problems-toolbar')?.classList.add('hidden');
     document.getElementById('test-config-view')?.classList.remove('hidden');
     document.getElementById('test-run-view')?.classList.add('hidden');
     UI.DOM.mainHeaderTitle.textContent = 'Configure Quick Test';
     UI.DOM.mainHeaderSubtitle.textContent = 'Select scope, counts, filters and optionally a timer.';
-    // hide normal header actions
-  try { handleTestNavigation('test-config'); } catch(e) { console.warn('test-config render failed', e); }
+    try { handleTestNavigation('test-config'); } catch(e) { console.warn('test-config render failed', e); }
   } else if (viewName === 'test-run') {
     UI.DOM.dashboardView.classList.add('hidden');
     UI.DOM.problemsView.classList.remove('hidden');
-  document.getElementById('problem-sections')?.classList.add('hidden');
-  document.getElementById('problems-toolbar')?.classList.add('hidden');
+    document.getElementById('problem-sections')?.classList.add('hidden');
+    document.getElementById('problems-toolbar')?.classList.add('hidden');
     document.getElementById('test-config-view')?.classList.add('hidden');
     document.getElementById('test-run-view')?.classList.remove('hidden');
     UI.DOM.mainHeaderTitle.textContent = 'Quick Test';
     UI.DOM.mainHeaderSubtitle.textContent = 'Answer all questions, then submit to view analysis.';
-  try { handleTestNavigation('test-run'); } catch(e) { console.warn('test-run render failed', e); }
+    try { handleTestNavigation('test-run'); } catch(e) { console.warn('test-run render failed', e); }
+    if (state.test.status === 'running') {
+      const oldSummary = document.getElementById('test-inline-summary');
+      if (oldSummary) oldSummary.remove();
+    }
   } else if (viewName === "dashboard") {
     UI.DOM.problemsView.classList.add("hidden");
     UI.DOM.dashboardView.classList.remove("hidden");
@@ -235,6 +238,38 @@ function switchView(viewName, context = {}) {
     UI.DOM.headerActions.classList.remove("hidden");
     UI.populateFilterButtons();
     // Hide priority sort choices for mcq section
+    if (UI.DOM.sortSelect) {
+      Array.from(UI.DOM.sortSelect.options).forEach(opt => {
+        if (/(priority-asc|priority-desc)/.test(opt.value)) {
+          opt.style.display = (state.currentSection === 'mcq') ? 'none' : '';
+        }
+      });
+      if (state.currentSection === 'mcq' && /priority-/.test(state.currentSort)) {
+        state.currentSort = 'default';
+        UI.DOM.sortSelect.value = 'default';
+      }
+    } else if (viewName === "all-problems" || viewName === "problems" || viewName === "supercategory" || viewName === "review") {
+      // restore normal problems UI
+      document.getElementById('problem-sections')?.classList.remove('hidden');
+      document.getElementById('problems-toolbar')?.classList.remove('hidden');
+    }
+    UI.render();
+    savePreferences();
+  } else if (viewName === "all-problems") {
+    UI.DOM.dashboardView.classList.add("hidden");
+    UI.DOM.problemsView.classList.remove("hidden");
+    document.getElementById('problem-sections')?.classList.remove('hidden');
+    document.getElementById('problems-toolbar')?.classList.remove('hidden');
+    document.getElementById('test-config-view')?.classList.add('hidden');
+    document.getElementById('test-run-view')?.classList.add('hidden');
+    UI.DOM.mainHeaderTitle.textContent = "All Problems";
+    UI.DOM.mainHeaderSubtitle.textContent =
+      "Filter and sort through all the problems.";
+    document
+      .getElementById("all-problems-sidebar-btn")
+      ?.classList.add("active");
+    UI.DOM.headerActions.classList.remove("hidden");
+    UI.populateFilterButtons();
     if (UI.DOM.sortSelect) {
       Array.from(UI.DOM.sortSelect.options).forEach(opt => {
         if (/(priority-asc|priority-desc)/.test(opt.value)) {
