@@ -33,8 +33,9 @@ export function generateSidebarHTML() {
     html += `<div class="accordion-content section-accordion-content pl-2 pt-1" style="max-height:0;overflow:hidden;transition:max-height 200ms ease">`;
     // section-level links
     html += `<div class="pl-2">`;
-    html += `<a href="#" data-view="all-problems" data-section="${sectionName}" class="nav-link block p-2 rounded-md text-slate-600 hover:bg-teal-50 hover:text-teal-700"><i class="fas fa-list mr-2"></i>All Problems</a>`;
-    html += `<a href="#" data-view="review" data-section="${sectionName}" class="nav-link block p-2 rounded-md text-slate-600 hover:bg-teal-50 hover:text-teal-700"><i class="fas fa-bookmark mr-2"></i>Review List</a>`;
+  html += `<a href="#" data-view="all-problems" data-section="${sectionName}" class="nav-link block p-2 rounded-md text-slate-600 hover:bg-teal-50 hover:text-teal-700"><i class="fas fa-list mr-2"></i>All Problems</a>`;
+  html += `<a href="#" data-view="review" data-section="${sectionName}" class="nav-link block p-2 rounded-md text-slate-600 hover:bg-teal-50 hover:text-teal-700"><i class="fas fa-bookmark mr-2"></i>Review List</a>`;
+  html += `<a href="#" data-view="test-config" data-section="${sectionName}" class="nav-link block p-2 rounded-md text-slate-600 hover:bg-teal-50 hover:text-teal-700"><i class="fas fa-bolt mr-2"></i>Quick Test</a>`;
     html += `</div>`;
 
     const groupedCategories = bySection[sectionName].reduce((acc, cat) => {

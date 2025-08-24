@@ -17,6 +17,21 @@ function buildQuery(view, ctx = {}) {
 }
 
 export function navigate(view, context = {}) {
+  try {
+    // block navigation while test running unless navigating within test views
+    if (state.test && state.test.status === 'running' && !/^test-/.test(view)) {
+      const abortModal = document.getElementById('test-abort-modal');
+      if (abortModal) abortModal.classList.remove('hidden');
+      const toast = document.getElementById('toast');
+      if (toast) {
+        toast.textContent = 'Finish or abort the test before navigating.';
+        toast.classList.remove('hidden','opacity-0');
+        setTimeout(()=>toast.classList.add('opacity-0'), 2200);
+        setTimeout(()=>toast.classList.add('hidden'), 2600);
+      }
+      return; // cancel navigation
+    }
+  } catch (e) { /* ignore */ }
   if (!_switchView) {
     console.warn("navigate called before router initialized");
     return;
@@ -129,3 +144,5 @@ export function initRouter(switchView) {
     }
   }
 }
+
+// Test views are integrated in switchView inside script.js to avoid circular imports.

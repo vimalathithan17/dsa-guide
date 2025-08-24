@@ -36,6 +36,7 @@ import { state, loadPreferences, savePreferences } from "./state.js";
 import * as UI from "./ui.js";
 import * as Events from "./events.js";
 import { initRouter, replaceSnapshot, navigate } from "./router.js";
+import { handleTestNavigation } from './test.js';
 
 // Build processed dataset and attach globally for UI module to consume (avoids circular imports)
 const rawData = [
@@ -86,8 +87,8 @@ function renderBreadcrumb(viewName, context = {}) {
   const bc = UI.DOM.breadcrumb;
   if (!bc) return;
 
-  // Hide on dashboard
-  if (viewName === "dashboard") {
+  // Hide on dashboard and test views
+  if (viewName === "dashboard" || viewName === 'test-config' || viewName === 'test-run') {
     bc.classList.add("hidden");
     bc.innerHTML = "";
     return;
@@ -181,7 +182,33 @@ function switchView(viewName, context = {}) {
   UI.DOM.headerActions.classList.add("hidden");
   UI.DOM.filterPanel.classList.remove("open");
 
-  if (viewName === "dashboard") {
+  if (viewName === 'test-config') {
+    // if a test is already running, redirect to test-run
+    if (state.test && state.test.status === 'running') {
+      viewName = 'test-run';
+    }
+    UI.DOM.dashboardView.classList.add('hidden');
+    UI.DOM.problemsView.classList.remove('hidden');
+  // hide existing problem list & toolbar to prevent mixed content
+  document.getElementById('problem-sections')?.classList.add('hidden');
+  document.getElementById('problems-toolbar')?.classList.add('hidden');
+    document.getElementById('test-config-view')?.classList.remove('hidden');
+    document.getElementById('test-run-view')?.classList.add('hidden');
+    UI.DOM.mainHeaderTitle.textContent = 'Configure Quick Test';
+    UI.DOM.mainHeaderSubtitle.textContent = 'Select scope, counts, filters and optionally a timer.';
+    // hide normal header actions
+  try { handleTestNavigation('test-config'); } catch(e) { console.warn('test-config render failed', e); }
+  } else if (viewName === 'test-run') {
+    UI.DOM.dashboardView.classList.add('hidden');
+    UI.DOM.problemsView.classList.remove('hidden');
+  document.getElementById('problem-sections')?.classList.add('hidden');
+  document.getElementById('problems-toolbar')?.classList.add('hidden');
+    document.getElementById('test-config-view')?.classList.add('hidden');
+    document.getElementById('test-run-view')?.classList.remove('hidden');
+    UI.DOM.mainHeaderTitle.textContent = 'Quick Test';
+    UI.DOM.mainHeaderSubtitle.textContent = 'Answer all questions, then submit to view analysis.';
+  try { handleTestNavigation('test-run'); } catch(e) { console.warn('test-run render failed', e); }
+  } else if (viewName === "dashboard") {
     UI.DOM.problemsView.classList.add("hidden");
     UI.DOM.dashboardView.classList.remove("hidden");
     UI.DOM.mainHeaderTitle.textContent = "Dashboard";
@@ -195,6 +222,10 @@ function switchView(viewName, context = {}) {
   } else if (viewName === "all-problems") {
     UI.DOM.dashboardView.classList.add("hidden");
     UI.DOM.problemsView.classList.remove("hidden");
+  document.getElementById('problem-sections')?.classList.remove('hidden');
+  document.getElementById('problems-toolbar')?.classList.remove('hidden');
+    document.getElementById('test-config-view')?.classList.add('hidden');
+    document.getElementById('test-run-view')?.classList.add('hidden');
     UI.DOM.mainHeaderTitle.textContent = "All Problems";
     UI.DOM.mainHeaderSubtitle.textContent =
       "Filter and sort through all the problems.";
@@ -220,6 +251,10 @@ function switchView(viewName, context = {}) {
   } else if (viewName === "problems" && context.category) {
     UI.DOM.dashboardView.classList.add("hidden");
     UI.DOM.problemsView.classList.remove("hidden");
+  document.getElementById('problem-sections')?.classList.remove('hidden');
+  document.getElementById('problems-toolbar')?.classList.remove('hidden');
+    document.getElementById('test-config-view')?.classList.add('hidden');
+    document.getElementById('test-run-view')?.classList.add('hidden');
     state.activeCategories.add(context.category);
     const categoryData = dsaData.find((c) => c.category === context.category);
     UI.DOM.mainHeaderTitle.textContent = context.category;
@@ -260,6 +295,10 @@ function switchView(viewName, context = {}) {
   } else if (viewName === "supercategory") {
     UI.DOM.dashboardView.classList.add("hidden");
     UI.DOM.problemsView.classList.remove("hidden");
+  document.getElementById('problem-sections')?.classList.remove('hidden');
+  document.getElementById('problems-toolbar')?.classList.remove('hidden');
+    document.getElementById('test-config-view')?.classList.add('hidden');
+    document.getElementById('test-run-view')?.classList.add('hidden');
     state.activeSupercategories.add(context.supercategory);
     UI.DOM.mainHeaderTitle.textContent = context.supercategory;
     UI.DOM.mainHeaderSubtitle.textContent = `All categories in ${context.supercategory}.`;
@@ -285,6 +324,10 @@ function switchView(viewName, context = {}) {
   } else if (viewName === "review") {
     UI.DOM.dashboardView.classList.add("hidden");
     UI.DOM.problemsView.classList.remove("hidden");
+  document.getElementById('problem-sections')?.classList.remove('hidden');
+  document.getElementById('problems-toolbar')?.classList.remove('hidden');
+    document.getElementById('test-config-view')?.classList.add('hidden');
+    document.getElementById('test-run-view')?.classList.add('hidden');
     UI.DOM.mainHeaderTitle.textContent = "Problems to Review";
     UI.DOM.mainHeaderSubtitle.textContent =
       "All the problems you've bookmarked.";
@@ -407,4 +450,9 @@ document.addEventListener("DOMContentLoaded", () => {
     switchView
   );
   Events.initializeEventListeners(switchView);
+
+  const testEntryBtn = document.getElementById('open-test-entry');
+  if (testEntryBtn) {
+    testEntryBtn.addEventListener('click', () => navigate('test-config', {}));
+  }
 });

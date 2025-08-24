@@ -15,6 +15,8 @@ export const state = {
   isDarkMode: false,
   completedProblems: new Set(),
   reviewLaterProblems: new Set(),
+  // transient selection set used only in Review view for bulk operations
+  reviewSelection: new Set(),
   // MCQ specific: confidence map (problemId -> 'Low' | 'Medium' | 'High')
   mcqConfidence: {},
   // persisted UI-state
@@ -23,6 +25,17 @@ export const state = {
   openSupercategories: {},
   // per-section simple preferences (topicHint, sort, showCompleted)
   perSectionFilters: {},
+  // quick test runtime state
+  test: {
+    status: 'idle', // idle | config | running | submitted
+    config: null,   // { section, difficulties:Set, types:Set, perSubcatCounts: { key: number }, timerEnabled, timerSeconds }
+    questions: [],  // array of problem objects selected
+    answers: {},    // problemId -> { selected: [...], timeSpentSec }
+    startedAt: null,
+    elapsedSec: 0,
+    countdownRemaining: null,
+    results: null   // { correct, total, perSubcat:{}, perDifficulty:{}, incorrectIds:[] }
+  }
 };
 
 export function getProblemId(problem) {
